@@ -35,6 +35,7 @@ import { useOS } from '../context/OSContext'
 import type { TaskCategory, TaskPriority } from '../types/os'
 import {
   formatShortDateTime,
+  getCountdownParts,
   getLastNDaysKeys,
   isOverdue,
   parseDateSafe,
@@ -134,10 +135,7 @@ export function CommandCenter() {
     ? snapshot.courses.find((c) => c.id === nearestExam.courseId)
     : undefined
   const nearestExamDays = nearestExam
-    ? Math.max(
-        0,
-        Math.ceil((new Date(nearestExam.dateTime).getTime() - nowSnapshot.getTime()) / 86400000),
-      )
+    ? getCountdownParts(nearestExam.dateTime, nowSnapshot.getTime()).days
     : null
 
   // Habit streak calculation (consecutive days with >= 1 check-in ending today or yesterday)
@@ -218,15 +216,17 @@ export function CommandCenter() {
     return Math.round(parts.reduce((a, b) => a + b, 0) / parts.length)
   }, [snapshot.tasks, snapshot.aiRoadmap.length, snapshot.ieltsLogs.length, aiPct, ieltsPct])
 
-  // Mini Calendar Days
+  // Mini Calendar Days (dynamic 5 or 6 rows so end-of-month dates like Nov 30 are never clipped)
   const miniCalDays = useMemo(() => {
     const y = miniCalMonth.getFullYear()
     const m = miniCalMonth.getMonth()
     const first = new Date(y, m, 1)
     const offset = (first.getDay() + 6) % 7
+    const daysInMonth = new Date(y, m + 1, 0).getDate()
+    const totalCells = Math.ceil((offset + daysInMonth) / 7) * 7
     const start = new Date(y, m, 1 - offset)
     const cells: Date[] = []
-    for (let i = 0; i < 35; i++) {
+    for (let i = 0; i < totalCells; i++) {
       const d = new Date(start)
       d.setDate(start.getDate() + i)
       cells.push(d)
