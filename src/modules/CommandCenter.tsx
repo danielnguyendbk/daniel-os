@@ -412,9 +412,9 @@ export function CommandCenter() {
       </div>
 
       {/* Row 2: 3-Column Bento Grid */}
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid items-start gap-4 lg:grid-cols-12">
         {/* LEFT COLUMN: Today's Mission */}
-        <Surface className="flex flex-col justify-between p-5 lg:col-span-4">
+        <Surface className="p-5 lg:col-span-4">
           <div>
             <div className="mb-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -676,7 +676,7 @@ export function CommandCenter() {
           </div>
 
           {/* Quick Access Grid */}
-          <Surface className="flex-1 p-5">
+          <Surface className="p-5">
             <div className="mb-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Zap className="h-4 w-4 text-emerald-500" />
@@ -879,7 +879,7 @@ export function CommandCenter() {
           </Surface>
 
           {/* Upcoming Events */}
-          <Surface className="flex-1 p-4">
+          <Surface className="p-4">
             <div className="mb-2.5 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-emerald-50">
                 <CalendarClock className="h-4 w-4 text-emerald-500" />
@@ -897,7 +897,7 @@ export function CommandCenter() {
             ) : (
               <div className="space-y-2">
                 {briefing.upcomingDeadlines.slice(0, 3).map((ev) => {
-                  const days = Math.max(0, Math.ceil(ev.hoursLeft / 24))
+                  const days = Math.max(0, Math.floor(ev.hoursLeft / 24))
                   return (
                     <button
                       key={ev.id}
@@ -932,11 +932,11 @@ export function CommandCenter() {
       </div>
 
       {/* Row 3: Bottom 2-Column Bento (Quote / Daniel Briefing + Featured Resources) */}
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid items-start gap-4 lg:grid-cols-12">
         {/* Quote & Daniel Assistant Card */}
         <Surface className="relative overflow-hidden p-5 lg:col-span-5">
           <QuoteCardMountainSvg />
-          <div className="relative z-10 flex h-full flex-col justify-between">
+          <div className="relative z-10">
             <div className="mb-3 flex items-center justify-between">
               <div className="inline-flex rounded-lg border border-emerald-500/20 bg-white/60 p-0.5 text-[11px] dark:bg-black/40">
                 <button
