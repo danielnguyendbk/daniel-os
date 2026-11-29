@@ -35,9 +35,9 @@ export function DanielAssistantDrawer() {
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-md flex-col border-l border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
+        className="flex h-full w-full max-w-md flex-col border-l border-emerald-500/20 bg-white dark:bg-[#070d0a]"
       >
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
+        <div className="flex items-center justify-between border-b border-emerald-950/10 px-5 py-4 dark:border-emerald-500/15">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
               <Bot className="h-4 w-4" />

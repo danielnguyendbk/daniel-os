@@ -36,6 +36,9 @@ interface OSContextValue {
   isLoaded: boolean
   activeModule: ModuleId
   setActiveModule: (module: ModuleId) => void
+  vaultCategoryFilter: string
+  setVaultCategoryFilter: (category: string) => void
+  openVaultCategory: (category: string) => void
   commandPaletteOpen: boolean
   setCommandPaletteOpen: (open: boolean) => void
   assistantDrawerOpen: boolean
@@ -125,6 +128,7 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false)
   const [briefing, setBriefing] = useState<DanielBriefing | null>(null)
   const [activeModule, setActiveModule] = useState<ModuleId>('command')
+  const [vaultCategoryFilter, setVaultCategoryFilter] = useState<string>('all')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [assistantDrawerOpen, setAssistantDrawerOpen] = useState(false)
   const [resourceLinkerTarget, setResourceLinkerTarget] = useState<OSContextValue['resourceLinkerTarget']>(null)
@@ -773,6 +777,11 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     setResourceLinkerTarget(null)
   }, [])
 
+  const openVaultCategory = useCallback((category: string) => {
+    setVaultCategoryFilter(category)
+    setActiveModule('vault')
+  }, [])
+
   const value = useMemo<OSContextValue>(
     () => ({
       snapshot,
@@ -780,6 +789,9 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       isLoaded,
       activeModule,
       setActiveModule,
+      vaultCategoryFilter,
+      setVaultCategoryFilter,
+      openVaultCategory,
       commandPaletteOpen,
       setCommandPaletteOpen,
       assistantDrawerOpen,
@@ -844,6 +856,8 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       briefing,
       isLoaded,
       activeModule,
+      vaultCategoryFilter,
+      openVaultCategory,
       commandPaletteOpen,
       assistantDrawerOpen,
       resourceLinkerTarget,

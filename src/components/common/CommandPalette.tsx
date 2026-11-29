@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   BarChart3,
-  BookMarked,
+  BookOpen,
   Bot,
   Briefcase,
   CheckSquare,
@@ -10,12 +10,12 @@ import {
   ExternalLink,
   FlaskConical,
   GraduationCap,
-  LayoutDashboard,
+  Home,
+  Languages,
   Moon,
   Search,
   Settings,
   Sun,
-  Vault,
   Wallet,
 } from 'lucide-react'
 import { useOS } from '../../context/OSContext'
@@ -34,21 +34,21 @@ interface CommandEntry {
 export const MODULE_NAV_ITEMS: {
   id: ModuleId
   label: string
-  shortGroup: 'CORE' | 'GROWTH' | 'LIFE' | 'SYSTEM'
+  section: 'main' | 'bottom'
   icon: React.ReactNode
 }[] = [
-  { id: 'command', label: 'Command Center', shortGroup: 'CORE', icon: <LayoutDashboard className="h-4 w-4" /> },
-  { id: 'tasks', label: 'Task Manager', shortGroup: 'CORE', icon: <CheckSquare className="h-4 w-4" /> },
-  { id: 'ielts', label: 'IELTS Hub', shortGroup: 'CORE', icon: <BookMarked className="h-4 w-4" /> },
-  { id: 'university', label: 'University Hub', shortGroup: 'CORE', icon: <GraduationCap className="h-4 w-4" /> },
-  { id: 'vault', label: 'Knowledge Vault', shortGroup: 'CORE', icon: <Vault className="h-4 w-4" /> },
-  { id: 'ai-engineer', label: 'AI Engineer Hub', shortGroup: 'GROWTH', icon: <Cpu className="h-4 w-4" /> },
-  { id: 'research', label: 'Research Lab', shortGroup: 'GROWTH', icon: <FlaskConical className="h-4 w-4" /> },
-  { id: 'career', label: 'Career Hub', shortGroup: 'GROWTH', icon: <Briefcase className="h-4 w-4" /> },
-  { id: 'health', label: 'Health & Habits', shortGroup: 'LIFE', icon: <Activity className="h-4 w-4" /> },
-  { id: 'finance', label: 'Finance', shortGroup: 'LIFE', icon: <Wallet className="h-4 w-4" /> },
-  { id: 'analytics', label: 'Analytics', shortGroup: 'SYSTEM', icon: <BarChart3 className="h-4 w-4" /> },
-  { id: 'settings', label: 'Dữ liệu & Cài đặt', shortGroup: 'SYSTEM', icon: <Settings className="h-4 w-4" /> },
+  { id: 'command', label: 'Command Center', section: 'main', icon: <Home className="h-4 w-4" /> },
+  { id: 'tasks', label: 'Task Manager', section: 'main', icon: <CheckSquare className="h-4 w-4" /> },
+  { id: 'ielts', label: 'IELTS Hub', section: 'main', icon: <Languages className="h-4 w-4" /> },
+  { id: 'university', label: 'University Hub', section: 'main', icon: <GraduationCap className="h-4 w-4" /> },
+  { id: 'ai-engineer', label: 'AI Engineer Hub', section: 'main', icon: <Cpu className="h-4 w-4" /> },
+  { id: 'research', label: 'Research Lab', section: 'main', icon: <FlaskConical className="h-4 w-4" /> },
+  { id: 'career', label: 'Career Hub', section: 'main', icon: <Briefcase className="h-4 w-4" /> },
+  { id: 'health', label: 'Health & Habits', section: 'main', icon: <Activity className="h-4 w-4" /> },
+  { id: 'finance', label: 'Finance', section: 'main', icon: <Wallet className="h-4 w-4" /> },
+  { id: 'vault', label: 'Knowledge Vault', section: 'main', icon: <BookOpen className="h-4 w-4" /> },
+  { id: 'analytics', label: 'Analytics', section: 'main', icon: <BarChart3 className="h-4 w-4" /> },
+  { id: 'settings', label: 'Cài đặt', section: 'bottom', icon: <Settings className="h-4 w-4" /> },
 ]
 
 export function CommandPalette() {
@@ -118,7 +118,7 @@ export function CommandPalette() {
       id: 'act_sidebar',
       group: 'Tác vụ nhanh',
       title: snapshot.settings.sidebarCollapsed ? 'Mở rộng Sidebar' : 'Thu gọn Sidebar',
-      icon: <LayoutDashboard className="h-4 w-4" />,
+      icon: <Home className="h-4 w-4" />,
       run: () => toggleSidebar(),
     })
 
@@ -196,25 +196,25 @@ export function CommandPalette() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[12vh] backdrop-blur-xs"
       onClick={() => setCommandPaletteOpen(false)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-950"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-emerald-500/20 bg-white shadow-2xl dark:bg-[#09120d]"
       >
-        <div className="flex items-center gap-2.5 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-          <Search className="h-4 w-4 text-zinc-400" />
+        <div className="flex items-center gap-2.5 border-b border-emerald-950/10 px-4 py-3 dark:border-emerald-500/15">
+          <Search className="h-4 w-4 text-emerald-500" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm phân hệ, task, tài nguyên hoặc lệnh nhanh..."
-            className="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+            className="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-emerald-50"
           />
-          <kbd className="rounded border border-zinc-200 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:border-zinc-700">
+          <kbd className="rounded border border-emerald-500/25 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:text-emerald-200/60">
             ESC
           </kbd>
         </div>
@@ -233,18 +233,20 @@ export function CommandPalette() {
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => execute(item)}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition ${
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition ${
                     selected
-                      ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-50'
-                      : 'text-zinc-600 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-900/50'
+                      ? 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-100'
+                      : 'text-zinc-600 hover:bg-emerald-500/5 dark:text-emerald-100/70'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="shrink-0 text-zinc-500 dark:text-zinc-400">{item.icon}</span>
+                    <span className="shrink-0 text-emerald-600 dark:text-emerald-400">
+                      {item.icon}
+                    </span>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium">{item.title}</div>
                       {item.subtitle && (
-                        <div className="truncate text-xs text-zinc-500 dark:text-zinc-500">
+                        <div className="truncate text-xs text-zinc-500 dark:text-emerald-200/50">
                           {item.subtitle}
                         </div>
                       )}
@@ -252,9 +254,9 @@ export function CommandPalette() {
                   </div>
                   <div className="ml-3 flex shrink-0 items-center gap-2">
                     {item.group === 'Tài nguyên' && (
-                      <ExternalLink className="h-3.5 w-3.5 text-zinc-400" />
+                      <ExternalLink className="h-3.5 w-3.5 text-emerald-500/70" />
                     )}
-                    <span className="rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:border-zinc-800">
+                    <span className="rounded border border-emerald-500/20 px-1.5 py-0.5 text-[10px] text-zinc-500 dark:text-emerald-200/60">
                       {item.group}
                     </span>
                   </div>
@@ -264,7 +266,7 @@ export function CommandPalette() {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-zinc-200 px-4 py-2 text-[11px] text-zinc-500 dark:border-zinc-800">
+        <div className="flex items-center justify-between border-t border-emerald-950/10 px-4 py-2 text-[11px] text-zinc-500 dark:border-emerald-500/15 dark:text-emerald-200/50">
           <span>DANIEL OS Command Palette</span>
           <span>↑↓ chọn · Enter thực thi · Ctrl+K đóng</span>
         </div>
@@ -272,4 +274,3 @@ export function CommandPalette() {
     </div>
   )
 }
-

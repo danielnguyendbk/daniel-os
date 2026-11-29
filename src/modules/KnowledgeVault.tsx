@@ -26,11 +26,20 @@ const TYPES: ResourceType[] = [
 ]
 
 export function KnowledgeVault() {
-  const { snapshot, addResource, updateResource, deleteResource, togglePinResource } = useOS()
+  const {
+    snapshot,
+    addResource,
+    updateResource,
+    deleteResource,
+    togglePinResource,
+    vaultCategoryFilter,
+    setVaultCategoryFilter,
+  } = useOS()
 
   const [query, setQuery] = useState('')
   const [filterType, setFilterType] = useState<string>('all')
-  const [filterCategory, setFilterCategory] = useState<string>('all')
+  const filterCategory = vaultCategoryFilter
+  const setFilterCategory = setVaultCategoryFilter
   const [onlyPinned, setOnlyPinned] = useState(false)
 
   // Modal state
