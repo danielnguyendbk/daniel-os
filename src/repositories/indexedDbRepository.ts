@@ -1,12 +1,17 @@
 import type { OSDataSnapshot } from '../types/os'
 import { isValidOSSnapshot } from '../utils/validation'
-import { createEmptySnapshot, CURRENT_SCHEMA_VERSION } from './defaults'
+import {
+  createEmptySnapshot,
+  createUserExamScheduleSeed,
+  CURRENT_SCHEMA_VERSION,
+} from './defaults'
 import type { OSRepository } from './types'
 
 const DB_NAME = 'daniel_os_db'
 const STORE_NAME = 'os_snapshots'
 const SNAPSHOT_KEY = 'primary_snapshot'
 const LOCAL_STORAGE_KEY = 'daniel_os_snapshot_v1'
+const EXAM_SEED_FLAG_KEY = 'daniel_os_exam_seed_hk1_2026_v1'
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -79,11 +84,33 @@ function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] 
 export class IndexedDbOSRepository implements OSRepository {
   readonly driverName = 'IndexedDB + LocalStorage Mirror'
 
+  private async maybeApplyInitialExamSeed(snapshot: OSDataSnapshot): Promise<OSDataSnapshot> {
+    try {
+      const alreadyApplied = localStorage.getItem(EXAM_SEED_FLAG_KEY) === '1'
+      if (alreadyApplied) return snapshot
+      localStorage.setItem(EXAM_SEED_FLAG_KEY, '1')
+    } catch {
+      // Ignore storage error
+    }
+
+    if (snapshot.courses.length === 0 && snapshot.exams.length === 0) {
+      const seed = createUserExamScheduleSeed()
+      const updated: OSDataSnapshot = {
+        ...snapshot,
+        courses: seed.courses,
+        exams: seed.exams,
+      }
+      await this.saveSnapshot(updated)
+      return updated
+    }
+    return snapshot
+  }
+
   async loadSnapshot(): Promise<OSDataSnapshot> {
     try {
       const fromIdb = await idbGet(SNAPSHOT_KEY)
       if (fromIdb && isValidOSSnapshot(fromIdb)) {
-        return hydrateWithDefaults(fromIdb)
+        return this.maybeApplyInitialExamSeed(hydrateWithDefaults(fromIdb))
       }
     } catch {
       // Fallback to localStorage below
@@ -94,14 +121,14 @@ export class IndexedDbOSRepository implements OSRepository {
       if (raw) {
         const parsed = JSON.parse(raw)
         if (isValidOSSnapshot(parsed)) {
-          return hydrateWithDefaults(parsed)
+          return this.maybeApplyInitialExamSeed(hydrateWithDefaults(parsed))
         }
       }
     } catch {
       // Ignore corrupt localStorage and initialize cleanly
     }
 
-    const fresh = createEmptySnapshot()
+    const fresh = await this.maybeApplyInitialExamSeed(createEmptySnapshot())
     await this.saveSnapshot(fresh)
     return fresh
   }
@@ -190,6 +217,11 @@ export class IndexedDbOSRepository implements OSRepository {
   }
 
   async reset(): Promise<OSDataSnapshot> {
+    try {
+      localStorage.setItem(EXAM_SEED_FLAG_KEY, '1')
+    } catch {
+      // Ignore storage error
+    }
     const empty = createEmptySnapshot()
     await this.saveSnapshot(empty)
     return empty

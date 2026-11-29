@@ -77,7 +77,7 @@ export class RuleBasedDanielProvider implements AssistantProvider {
       const d = parseDateSafe(ex.dateTime)
       if (!d) continue
       const hoursLeft = (d.getTime() - nowMs) / 3600000
-      if (hoursLeft >= 0 && hoursLeft <= 336) {
+      if (hoursLeft >= 0 && hoursLeft <= 1440) {
         const course = snapshot.courses.find((c) => c.id === ex.courseId)
         upcomingDeadlines.push({
           id: `exam_${ex.id}`,
