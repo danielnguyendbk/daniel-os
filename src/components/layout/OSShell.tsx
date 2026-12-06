@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
+  AlarmClock,
   Bell,
   Bot,
   CalendarDays,
@@ -265,6 +266,18 @@ export function OSShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
+            {snapshot.alarm.enabled && (
+              <button
+                type="button"
+                onClick={() => setActiveModule('alarm')}
+                title="Mở Báo thức & Nhạc"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+              >
+                <AlarmClock className="h-3.5 w-3.5" />
+                <span className="font-mono-num">{snapshot.alarm.time}</span>
+              </button>
+            )}
+
             {/* Live Date & Digital Time */}
             <div className="hidden items-center gap-2 rounded-xl border border-emerald-500/15 bg-emerald-500/5 px-3 py-1.5 text-xs dark:bg-black/30 md:flex">
               <CalendarDays className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />

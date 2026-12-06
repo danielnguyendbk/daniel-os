@@ -9,6 +9,7 @@ export type ModuleId =
   | 'research'
   | 'career'
   | 'health'
+  | 'alarm'
   | 'finance'
   | 'vault'
   | 'analytics'
@@ -234,6 +235,26 @@ export interface FinanceEntry {
   note: string
 }
 
+export interface AlarmTrack {
+  id: string
+  title: string
+  url: string
+}
+
+export interface AlarmConfig {
+  enabled: boolean
+  time: string // HH:mm
+  daysOfWeek: number[] // 0 = CN .. 6 = T7
+  label: string
+  playlistUrl: string
+  dailyMode: 'sequential' | 'daily-shuffle'
+  fallbackChime: boolean
+  snoozeMinutes: number
+  volume: number // 0..100
+  customTracks: AlarmTrack[]
+  lastTriggeredDate?: string // YYYY-MM-DD
+}
+
 export interface UserSettings {
   ownerName: string
   tagline: string
@@ -264,5 +285,6 @@ export interface OSDataSnapshot {
   habits: HabitItem[]
   healthLogs: HealthLog[]
   financeEntries: FinanceEntry[]
+  alarm: AlarmConfig
 }
 

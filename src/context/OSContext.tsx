@@ -7,6 +7,8 @@ import type { DanielBriefing } from '../services/daniel/types'
 import type {
   AIProjectItem,
   AITrackItem,
+  AlarmConfig,
+  AlarmTrack,
   AssignmentItem,
   CareerProfile,
   CourseItem,
@@ -28,6 +30,7 @@ import type {
   UserSettings,
 } from '../types/os'
 import { createId, nextRecurrenceDeadline, toLocalDateKey } from '../utils/date'
+import { decodeAlarmSyncPayload } from '../utils/youtube'
 import { normalizeUrl } from '../utils/validation'
 
 interface OSContextValue {
@@ -119,6 +122,21 @@ interface OSContextValue {
   deleteHealthLog: (id: string) => void
   addFinanceEntry: (input: Omit<FinanceEntry, 'id'>) => void
   deleteFinanceEntry: (id: string) => void
+
+  // Alarm & Daily Music
+  alarmRinging: boolean
+  alarmSnoozedUntil: number | null
+  bedsideMode: boolean
+  setBedsideMode: (open: boolean) => void
+  pendingAlarmSync: Partial<AlarmConfig> | null
+  applyPendingAlarmSync: () => void
+  dismissPendingAlarmSync: () => void
+  updateAlarm: (patch: Partial<AlarmConfig>) => void
+  addAlarmTrack: (title: string, url: string) => void
+  deleteAlarmTrack: (id: string) => void
+  triggerAlarmNow: () => void
+  dismissAlarm: () => void
+  snoozeAlarm: () => void
 }
 
 const OSContext = createContext<OSContextValue | null>(null)
@@ -127,11 +145,26 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
   const [snapshot, setSnapshot] = useState<OSDataSnapshot>(() => createEmptySnapshot())
   const [isLoaded, setIsLoaded] = useState(false)
   const [briefing, setBriefing] = useState<DanielBriefing | null>(null)
-  const [activeModule, setActiveModule] = useState<ModuleId>('command')
+  const [activeModule, setActiveModule] = useState<ModuleId>(() => {
+    if (typeof window === 'undefined') return 'command'
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('morning') === '1' || params.get('module') === 'alarm' || params.get('syncAlarm')) {
+      return 'alarm'
+    }
+    return 'command'
+  })
   const [vaultCategoryFilter, setVaultCategoryFilter] = useState<string>('all')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [assistantDrawerOpen, setAssistantDrawerOpen] = useState(false)
   const [resourceLinkerTarget, setResourceLinkerTarget] = useState<OSContextValue['resourceLinkerTarget']>(null)
+  const [alarmRinging, setAlarmRinging] = useState(false)
+  const [alarmSnoozedUntil, setAlarmSnoozedUntil] = useState<number | null>(null)
+  const [bedsideMode, setBedsideMode] = useState(false)
+  const [pendingAlarmSync, setPendingAlarmSync] = useState<Partial<AlarmConfig> | null>(() => {
+    if (typeof window === 'undefined') return null
+    const token = new URLSearchParams(window.location.search).get('syncAlarm')
+    return token ? decodeAlarmSyncPayload(token) : null
+  })
 
   // Initial load from IndexedDB/localStorage repository
   useEffect(() => {
@@ -782,6 +815,166 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     setActiveModule('vault')
   }, [])
 
+  const updateAlarm = useCallback(
+    (patch: Partial<AlarmConfig>) => {
+      mutate((prev) => ({
+        ...prev,
+        alarm: {
+          ...prev.alarm,
+          ...patch,
+        },
+      }))
+    },
+    [mutate],
+  )
+
+  const addAlarmTrack = useCallback(
+    (title: string, url: string) => {
+      const cleanUrl = normalizeUrl(url)
+      if (!cleanUrl) return
+      const nextTrack: AlarmTrack = {
+        id: createId('trk'),
+        title: title.trim() || 'Bài hát báo thức',
+        url: cleanUrl,
+      }
+      mutate((prev) => ({
+        ...prev,
+        alarm: {
+          ...prev.alarm,
+          customTracks: [...prev.alarm.customTracks, nextTrack],
+        },
+      }))
+    },
+    [mutate],
+  )
+
+  const deleteAlarmTrack = useCallback(
+    (id: string) => {
+      mutate((prev) => ({
+        ...prev,
+        alarm: {
+          ...prev.alarm,
+          customTracks: prev.alarm.customTracks.filter((t) => t.id !== id),
+        },
+      }))
+    },
+    [mutate],
+  )
+
+  const clearSyncParamFromUrl = useCallback(() => {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('syncAlarm')) {
+      url.searchParams.delete('syncAlarm')
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+    }
+  }, [])
+
+  const applyPendingAlarmSync = useCallback(() => {
+    if (!pendingAlarmSync) return
+    mutate((prev) => ({
+      ...prev,
+      alarm: {
+        ...prev.alarm,
+        ...pendingAlarmSync,
+        customTracks: Array.isArray(pendingAlarmSync.customTracks)
+          ? pendingAlarmSync.customTracks
+          : prev.alarm.customTracks,
+        daysOfWeek: Array.isArray(pendingAlarmSync.daysOfWeek)
+          ? pendingAlarmSync.daysOfWeek
+          : prev.alarm.daysOfWeek,
+      },
+    }))
+    setPendingAlarmSync(null)
+    clearSyncParamFromUrl()
+  }, [pendingAlarmSync, mutate, clearSyncParamFromUrl])
+
+  const dismissPendingAlarmSync = useCallback(() => {
+    setPendingAlarmSync(null)
+    clearSyncParamFromUrl()
+  }, [clearSyncParamFromUrl])
+
+  const fireAlarmTrigger = useCallback(
+    (markTriggeredToday: boolean) => {
+      setAlarmSnoozedUntil(null)
+      setAlarmRinging(true)
+      if (markTriggeredToday) {
+        const todayKey = toLocalDateKey()
+        mutate((prev) => ({
+          ...prev,
+          alarm: {
+            ...prev.alarm,
+            lastTriggeredDate: todayKey,
+          },
+        }))
+      }
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        const title = snapshot.alarm.label || 'Báo thức Daniel OS'
+        const body = 'Đã tới giờ thức dậy! Bấm để phát bài nhạc hôm nay.'
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.ready
+            .then((reg) => reg.showNotification(title, { body, icon: `${import.meta.env.BASE_URL}pwa-192.png`, tag: 'daniel-os-alarm' }))
+            .catch(() => {
+              new Notification(title, { body })
+            })
+        } else {
+          new Notification(title, { body })
+        }
+      }
+    },
+    [mutate, snapshot.alarm.label],
+  )
+
+  const triggerAlarmNow = useCallback(() => {
+    fireAlarmTrigger(false)
+  }, [fireAlarmTrigger])
+
+  const dismissAlarm = useCallback(() => {
+    setAlarmRinging(false)
+    setAlarmSnoozedUntil(null)
+  }, [])
+
+  const snoozeAlarm = useCallback(() => {
+    const mins = Math.max(1, snapshot.alarm.snoozeMinutes || 5)
+    setAlarmRinging(false)
+    setAlarmSnoozedUntil(Date.now() + mins * 60_000)
+  }, [snapshot.alarm.snoozeMinutes])
+
+  // Global 1-second alarm watcher while app/PWA is open
+  useEffect(() => {
+    if (!isLoaded) return
+    const timer = window.setInterval(() => {
+      const now = new Date()
+      if (alarmSnoozedUntil && now.getTime() >= alarmSnoozedUntil) {
+        fireAlarmTrigger(false)
+        return
+      }
+      if (!snapshot.alarm.enabled || alarmRinging) return
+      const hh = String(now.getHours()).padStart(2, '0')
+      const mm = String(now.getMinutes()).padStart(2, '0')
+      const currentHHmm = `${hh}:${mm}`
+      const todayKey = toLocalDateKey(now)
+      const dayMatches = snapshot.alarm.daysOfWeek.includes(now.getDay())
+      if (
+        dayMatches &&
+        currentHHmm === snapshot.alarm.time &&
+        snapshot.alarm.lastTriggeredDate !== todayKey
+      ) {
+        fireAlarmTrigger(true)
+      }
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [
+    isLoaded,
+    alarmSnoozedUntil,
+    alarmRinging,
+    snapshot.alarm.enabled,
+    snapshot.alarm.time,
+    snapshot.alarm.daysOfWeek,
+    snapshot.alarm.lastTriggeredDate,
+    fireAlarmTrigger,
+  ])
+
   const value = useMemo<OSContextValue>(
     () => ({
       snapshot,
@@ -850,6 +1043,19 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       deleteHealthLog,
       addFinanceEntry,
       deleteFinanceEntry,
+      alarmRinging,
+      alarmSnoozedUntil,
+      bedsideMode,
+      setBedsideMode,
+      pendingAlarmSync,
+      applyPendingAlarmSync,
+      dismissPendingAlarmSync,
+      updateAlarm,
+      addAlarmTrack,
+      deleteAlarmTrack,
+      triggerAlarmNow,
+      dismissAlarm,
+      snoozeAlarm,
     }),
     [
       snapshot,
@@ -914,6 +1120,18 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       deleteHealthLog,
       addFinanceEntry,
       deleteFinanceEntry,
+      alarmRinging,
+      alarmSnoozedUntil,
+      bedsideMode,
+      pendingAlarmSync,
+      applyPendingAlarmSync,
+      dismissPendingAlarmSync,
+      updateAlarm,
+      addAlarmTrack,
+      deleteAlarmTrack,
+      triggerAlarmNow,
+      dismissAlarm,
+      snoozeAlarm,
     ],
   )
 

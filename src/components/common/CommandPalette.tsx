@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
+  AlarmClock,
   BarChart3,
   BookOpen,
   Bot,
@@ -45,6 +46,7 @@ export const MODULE_NAV_ITEMS: {
   { id: 'research', label: 'Research Lab', section: 'main', icon: <FlaskConical className="h-4 w-4" /> },
   { id: 'career', label: 'Career Hub', section: 'main', icon: <Briefcase className="h-4 w-4" /> },
   { id: 'health', label: 'Health & Habits', section: 'main', icon: <Activity className="h-4 w-4" /> },
+  { id: 'alarm', label: 'Báo thức & Nhạc', section: 'main', icon: <AlarmClock className="h-4 w-4" /> },
   { id: 'finance', label: 'Finance', section: 'main', icon: <Wallet className="h-4 w-4" /> },
   { id: 'vault', label: 'Knowledge Vault', section: 'main', icon: <BookOpen className="h-4 w-4" /> },
   { id: 'analytics', label: 'Analytics', section: 'main', icon: <BarChart3 className="h-4 w-4" /> },

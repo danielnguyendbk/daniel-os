@@ -205,6 +205,18 @@ export function createEmptySnapshot(): OSDataSnapshot {
     habits: [],
     healthLogs: [],
     financeEntries: [],
+    alarm: {
+      enabled: false,
+      time: '06:30',
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 0],
+      label: 'Thức dậy cùng Daniel OS',
+      playlistUrl: '',
+      dailyMode: 'daily-shuffle',
+      fallbackChime: true,
+      snoozeMinutes: 5,
+      volume: 85,
+      customTracks: [],
+    },
   }
 }
 

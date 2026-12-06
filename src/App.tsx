@@ -1,9 +1,11 @@
+import { AlarmOverlays } from './components/alarm/AlarmOverlays'
 import { CommandPalette } from './components/common/CommandPalette'
 import { DanielAssistantDrawer } from './components/common/DanielAssistantDrawer'
 import { ResourceLinkerModal } from './components/common/ResourceLinkerModal'
 import { OSShell } from './components/layout/OSShell'
 import { OSProvider, useOS } from './context/OSContext'
 import { AiEngineerHub } from './modules/AiEngineerHub'
+import { AlarmModule } from './modules/AlarmModule'
 import { AnalyticsModule } from './modules/AnalyticsModule'
 import { CareerHub } from './modules/CareerHub'
 import { CommandCenter } from './modules/CommandCenter'
@@ -46,6 +48,8 @@ function ActiveModuleView() {
       return <CareerHub />
     case 'health':
       return <HealthHabits />
+    case 'alarm':
+      return <AlarmModule />
     case 'finance':
       return <FinanceModule />
     case 'analytics':
@@ -64,6 +68,7 @@ export function App() {
       <CommandPalette />
       <DanielAssistantDrawer />
       <ResourceLinkerModal />
+      <AlarmOverlays />
     </OSProvider>
   )
 }

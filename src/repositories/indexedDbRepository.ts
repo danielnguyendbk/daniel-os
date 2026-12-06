@@ -67,6 +67,16 @@ function hydrateWithDefaults(partial: Partial<OSDataSnapshot>): OSDataSnapshot {
       ...empty.careerProfile,
       ...(partial.careerProfile ?? {}),
     },
+    alarm: {
+      ...empty.alarm,
+      ...(partial.alarm ?? {}),
+      customTracks: Array.isArray(partial.alarm?.customTracks)
+        ? partial.alarm.customTracks
+        : empty.alarm.customTracks,
+      daysOfWeek: Array.isArray(partial.alarm?.daysOfWeek)
+        ? partial.alarm.daysOfWeek
+        : empty.alarm.daysOfWeek,
+    },
   }
 }
 
@@ -210,6 +220,14 @@ export class IndexedDbOSRepository implements OSRepository {
       habits: mergeById(current.habits, incoming.habits),
       healthLogs: mergeById(current.healthLogs, incoming.healthLogs),
       financeEntries: mergeById(current.financeEntries, incoming.financeEntries),
+      alarm: {
+        ...current.alarm,
+        ...incoming.alarm,
+        customTracks: mergeById(
+          current.alarm?.customTracks ?? [],
+          incoming.alarm?.customTracks ?? [],
+        ),
+      },
     }
 
     await this.saveSnapshot(merged)
