@@ -54,30 +54,32 @@ export function HealthHabits() {
         <div className="space-y-4 lg:col-span-7">
           <Surface className="p-4">
             <h2 className="mb-3 text-sm font-semibold">Thêm thói quen theo dõi</h2>
-            <form onSubmit={handleAddHabit} className="flex flex-wrap gap-2">
+            <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <input
                 type="text"
                 required
                 value={habitName}
                 onChange={(e) => setHabitName(e.target.value)}
                 placeholder="Tên thói quen (ví dụ: Đọc paper 30p, Chạy bộ)..."
-                className="min-w-[200px] flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                className="min-w-0 w-full flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950 sm:min-w-[200px]"
               />
-              <input
-                type="number"
-                min={1}
-                max={7}
-                value={habitTarget}
-                onChange={(e) => setHabitTarget(e.target.value)}
-                className="w-20 rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950"
-                title="Mục tiêu ngày/tuần"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950"
-              >
-                <Plus className="h-3.5 w-3.5" /> Thêm
-              </button>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  max={7}
+                  value={habitTarget}
+                  onChange={(e) => setHabitTarget(e.target.value)}
+                  className="w-20 rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950"
+                  title="Mục tiêu ngày/tuần"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950 sm:flex-initial"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Thêm
+                </button>
+              </div>
             </form>
           </Surface>
 

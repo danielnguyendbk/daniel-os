@@ -113,14 +113,14 @@ export function AlarmOverlays() {
   if (alarmRinging) {
     const dueTodayTasks = briefing?.dueTodayTasks.slice(0, 3) ?? []
     return (
-      <div className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-[#040906]/98 p-5 text-emerald-50 backdrop-blur-xl sm:p-8">
-        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center space-y-6">
+      <div className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-[#040906]/98 px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-emerald-50 backdrop-blur-xl sm:p-8">
+        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center space-y-5 sm:space-y-6">
           <div className="text-center">
             <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-1 text-xs font-medium text-emerald-300">
               <AlarmClock className="h-3.5 w-3.5 animate-bounce" />
               {alarm.label || 'Báo thức buổi sáng'}
             </div>
-            <div className="font-mono-num text-5xl font-bold tracking-tight text-white sm:text-6xl">
+            <div className="font-mono-num text-4xl font-bold tracking-tight text-white sm:text-6xl">
               {formattedClock}
             </div>
             <p className="mt-1 text-sm capitalize text-emerald-200/70">{formattedDate}</p>
@@ -203,8 +203,8 @@ export function AlarmOverlays() {
   // 2. OLED Bedside Sleep Mode Overlay
   if (bedsideMode) {
     return (
-      <div className="fixed inset-0 z-40 flex flex-col items-center justify-between bg-black p-6 text-emerald-100 select-none">
-        <div className="flex w-full max-w-md items-center justify-between text-xs text-emerald-200/50">
+      <div className="fixed inset-0 z-40 flex flex-col items-center justify-between bg-black px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-emerald-100 select-none sm:p-6">
+        <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-2 text-xs text-emerald-200/50">
           <span className="inline-flex items-center gap-1.5">
             <Moon className="h-3.5 w-3.5 text-emerald-400" />
             Bedside Mode {wakeLockActive ? '· Đang giữ sáng màn hình' : ''}

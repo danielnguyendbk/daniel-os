@@ -691,7 +691,7 @@ export function CommandCenter() {
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 sm:grid-cols-4">
               {pinnedResources.slice(0, 6).map((res) => (
                 <a
                   key={res.id}
@@ -788,10 +788,10 @@ export function CommandCenter() {
                 { label: 'Nghiên cứu & Paper', pct: researchPct },
               ].map((row) => (
                 <div key={row.label} className="grid grid-cols-12 items-center gap-2 text-xs">
-                  <span className="col-span-6 truncate text-zinc-700 dark:text-emerald-100/80">
+                  <span className="col-span-5 truncate text-zinc-700 dark:text-emerald-100/80 sm:col-span-6">
                     {row.label}
                   </span>
-                  <div className="col-span-4 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-black/45">
+                  <div className="col-span-5 h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-black/45 sm:col-span-4">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400"
                       style={{ width: `${row.pct}%` }}
@@ -824,7 +824,7 @@ export function CommandCenter() {
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
-                <span className="min-w-[92px] text-center font-medium capitalize text-zinc-700 dark:text-emerald-100">
+                <span className="min-w-0 text-center font-medium capitalize text-zinc-700 dark:text-emerald-100 sm:min-w-[92px]">
                   {miniCalMonth.toLocaleDateString('vi-VN', {
                     month: 'short',
                     year: 'numeric',

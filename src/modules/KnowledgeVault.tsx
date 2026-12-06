@@ -169,8 +169,8 @@ export function KnowledgeVault() {
         }
       />
 
-      <Surface className="flex flex-wrap items-center gap-2.5 p-3">
-        <div className="flex min-w-[200px] flex-1 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-950">
+      <Surface className="flex flex-col gap-2.5 p-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex min-w-0 w-full flex-1 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-950 sm:min-w-[200px]">
           <Search className="h-3.5 w-3.5 text-zinc-400" />
           <input
             type="text"

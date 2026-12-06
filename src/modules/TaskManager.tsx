@@ -250,8 +250,8 @@ export function TaskManager() {
       />
 
       {/* Filter Bar */}
-      <Surface className="flex flex-wrap items-center gap-2.5 p-3">
-        <div className="flex min-w-[200px] flex-1 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-950">
+      <Surface className="flex flex-col gap-2.5 p-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex min-w-0 w-full flex-1 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-950 sm:min-w-[200px]">
           <Search className="h-3.5 w-3.5 text-zinc-400" />
           <input
             type="text"
@@ -607,15 +607,17 @@ export function TaskManager() {
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-zinc-500">
-            {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
-              <div key={d} className="py-1.5">
-                {d}
+          <div className="overflow-x-auto pb-1">
+            <div className="min-w-[620px]">
+              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-zinc-500">
+                {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
+                  <div key={d} className="py-1.5">
+                    {d}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7 gap-1">
             {calendarDays.map((day) => {
               const key = toLocalDateKey(day)
               const inMonth = day.getMonth() === calendarMonth.getMonth()
@@ -670,6 +672,8 @@ export function TaskManager() {
                 </div>
               )
             })}
+              </div>
+            </div>
           </div>
         </Surface>
       )}

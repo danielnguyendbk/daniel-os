@@ -151,14 +151,14 @@ export function AlarmModule() {
         title="Báo thức & Nhạc mỗi ngày"
         subtitle="Dán link YouTube Playlist để mỗi ngày tự chọn 1 bài, dùng chung 1 link cho cả Laptop và App PWA trên điện thoại."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={handleEnterBedside}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300 sm:py-2"
             >
-              <Moon className="h-3.5 w-3.5" />
-              Chế độ Ngủ (Bedside)
+              <Moon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Chế độ Ngủ</span>
             </button>
             <button
               type="button"
@@ -166,10 +166,10 @@ export function AlarmModule() {
                 alarmAudioEngine.unlock()
                 triggerAlarmNow()
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-emerald-950 transition hover:bg-emerald-400"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2.5 text-xs font-semibold text-emerald-950 transition hover:bg-emerald-400 sm:py-2"
             >
-              <Play className="h-3.5 w-3.5" />
-              Test báo thức ngay
+              <Play className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Test báo thức</span>
             </button>
           </div>
         }
@@ -177,19 +177,19 @@ export function AlarmModule() {
 
       {pendingAlarmSync && (
         <Surface className="flex flex-col gap-3 border-emerald-500/40 bg-emerald-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-0.5">
+          <div className="min-w-0 space-y-0.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-              <Sparkles className="h-4 w-4 text-emerald-500" />
-              Nhận cấu hình Báo thức & Playlist từ link đồng bộ
+              <Sparkles className="h-4 w-4 shrink-0 text-emerald-500" />
+              <span>Nhận cấu hình Báo thức & Playlist từ link đồng bộ</span>
             </div>
-            <p className="text-xs text-zinc-600 dark:text-emerald-100/75">
+            <p className="break-all text-xs text-zinc-600 dark:text-emerald-100/75">
               Giờ: <strong className="font-mono-num">{pendingAlarmSync.time}</strong> ·{' '}
               {pendingAlarmSync.playlistUrl
                 ? `Playlist: ${pendingAlarmSync.playlistUrl}`
                 : `${pendingAlarmSync.customTracks?.length ?? 0} bài hát`}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={dismissPendingAlarmSync}
@@ -211,9 +211,9 @@ export function AlarmModule() {
         </Surface>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
         {/* Left: Alarm Clock Configuration */}
-        <Surface className="space-y-5 p-5 lg:col-span-5">
+        <Surface className="space-y-5 p-4 sm:p-5 lg:col-span-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <AlarmClock className="h-4 w-4 text-emerald-500" />
@@ -243,7 +243,7 @@ export function AlarmModule() {
               type="time"
               value={alarm.time}
               onChange={(e) => updateAlarm({ time: e.target.value })}
-              className="font-mono-num bg-transparent text-center text-4xl font-bold tracking-tight text-zinc-900 outline-none dark:text-emerald-50"
+              className="font-mono-num w-full max-w-[220px] bg-transparent text-center text-3xl font-bold tracking-tight text-zinc-900 outline-none dark:text-emerald-50 sm:text-4xl"
             />
             <div className="mt-2 flex items-center justify-center gap-2">
               <TagBadge tone={alarm.enabled ? 'emerald' : 'neutral'}>
@@ -273,7 +273,7 @@ export function AlarmModule() {
                     key={item.day}
                     type="button"
                     onClick={() => toggleDay(item.day)}
-                    className={`rounded-lg py-1.5 text-xs font-medium transition ${
+                    className={`min-h-9 rounded-lg py-1.5 text-xs font-medium transition sm:min-h-8 ${
                       active
                         ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-200'
                         : 'border border-zinc-200 text-zinc-500 hover:bg-zinc-100 dark:border-emerald-500/15 dark:text-emerald-200/45 dark:hover:bg-emerald-950/40'
@@ -300,7 +300,7 @@ export function AlarmModule() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs text-zinc-500 dark:text-emerald-200/60">
                   Báo lại (phút)
@@ -361,10 +361,10 @@ export function AlarmModule() {
         </Surface>
 
         {/* Right: YouTube Playlist & Today's Song */}
-        <Surface className="space-y-5 p-5 lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <Surface className="space-y-5 p-4 sm:p-5 lg:col-span-7">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <Music2 className="h-4 w-4 text-emerald-500" />
+              <Music2 className="h-4 w-4 shrink-0 text-emerald-500" />
               <h2 className="text-sm font-semibold">Nguồn nhạc YouTube Playlist (Mỗi ngày 1 bài)</h2>
             </div>
             <select
@@ -372,7 +372,7 @@ export function AlarmModule() {
               onChange={(e) =>
                 updateAlarm({ dailyMode: e.target.value as 'sequential' | 'daily-shuffle' })
               }
-              className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs dark:border-emerald-500/20 dark:bg-black/40"
+              className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-xs dark:border-emerald-500/20 dark:bg-black/40 sm:w-auto sm:py-1.5"
             >
               <option value="daily-shuffle">Mỗi ngày 1 bài ngẫu nhiên (cố định theo ngày)</option>
               <option value="sequential">Xoay vòng tuần tự theo ngày</option>
@@ -484,8 +484,8 @@ export function AlarmModule() {
       </div>
 
       {/* Sync Lap <-> App + PWA Installation Guide */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Surface className="space-y-3 p-5">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+        <Surface className="space-y-3 p-4 sm:p-5">
           <div className="flex items-center gap-2">
             <Link2 className="h-4 w-4 text-emerald-500" />
             <h2 className="text-sm font-semibold">Đồng bộ Laptop ↔ Điện thoại (1 Link)</h2>
@@ -494,11 +494,11 @@ export function AlarmModule() {
             Mỗi máy lưu dữ liệu riêng trong trình duyệt. Khi chỉnh Playlist hoặc giờ báo thức trên Laptop,
             bấm copy link đồng bộ rồi gửi qua điện thoại mở lên để cập nhật ngay không cần server:
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button
               type="button"
               onClick={() => copyText(syncShareUrl, 'sync')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3.5 py-2 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/25 dark:text-emerald-300"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/25 dark:text-emerald-300 sm:w-auto sm:py-2"
             >
               {copiedKey === 'sync' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedKey === 'sync' ? 'Đã copy link đồng bộ!' : 'Copy link đồng bộ sang điện thoại'}
@@ -507,7 +507,7 @@ export function AlarmModule() {
             <button
               type="button"
               onClick={() => copyText(morningShortcutUrl, 'morning')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3.5 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-emerald-500/20 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-200 px-3.5 py-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-emerald-500/20 dark:text-emerald-200 dark:hover:bg-emerald-950/50 sm:w-auto sm:py-2"
             >
               {copiedKey === 'morning' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedKey === 'morning' ? 'Đã copy link!' : 'Copy link ?morning=1 cho Shortcut'}
@@ -515,7 +515,7 @@ export function AlarmModule() {
           </div>
         </Surface>
 
-        <Surface className="space-y-3 p-5">
+        <Surface className="space-y-3 p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Smartphone className="h-4 w-4 text-emerald-500" />

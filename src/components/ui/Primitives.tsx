@@ -131,16 +131,16 @@ export function LiveCountdown({
 
   if (hero) {
     return (
-      <div className="grid grid-cols-4 gap-2.5 font-mono-num">
+      <div className="grid grid-cols-4 gap-1.5 font-mono-num sm:gap-2.5">
         {segments.map((seg) => (
           <div
             key={seg.l}
-            className="flex flex-col items-center justify-center rounded-xl border border-emerald-500/25 bg-white/70 px-2 py-3 backdrop-blur-sm dark:border-emerald-400/20 dark:bg-black/35"
+            className="flex flex-col items-center justify-center rounded-xl border border-emerald-500/25 bg-white/70 px-1.5 py-2.5 backdrop-blur-sm dark:border-emerald-400/20 dark:bg-black/35 sm:px-2 sm:py-3"
           >
-            <span className="text-2xl font-bold tracking-tight text-emerald-950 dark:text-white sm:text-[26px]">
+            <span className="text-xl font-bold tracking-tight text-emerald-950 dark:text-white sm:text-[26px]">
               {seg.v}
             </span>
-            <span className="mt-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-200/70">
+            <span className="mt-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-200/70 sm:text-[11px]">
               {seg.l}
             </span>
           </div>

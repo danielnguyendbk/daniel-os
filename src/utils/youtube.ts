@@ -120,6 +120,9 @@ export interface YTPlayerInstance {
   unMute: () => void
   setVolume: (volume: number) => void
   playVideoAt: (index: number) => void
+  cuePlaylist: (
+    playlist: string | string[] | { listType?: string; list: string; index?: number },
+  ) => void
   getPlaylist: () => string[] | null
   getPlaylistIndex: () => number
   getVideoData?: () => { video_id?: string; title?: string; author?: string }

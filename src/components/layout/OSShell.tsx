@@ -2,10 +2,13 @@ import React, { useEffect, useState } from 'react'
 import {
   AlarmClock,
   Bell,
+  BookOpen,
   Bot,
   CalendarDays,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
+  Home,
   Menu,
   Moon,
   Search,
@@ -247,31 +250,34 @@ export function OSShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-emerald-950/10 bg-white/80 px-4 backdrop-blur-xl dark:border-emerald-500/15 dark:bg-[#060b08]/80 lg:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-2 border-b border-emerald-950/10 bg-white/80 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:border-emerald-500/15 dark:bg-[#060b08]/85 sm:px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-lg p-1.5 text-zinc-500 hover:bg-emerald-500/10 lg:hidden"
+              aria-label="Mở menu điều hướng"
+              className="shrink-0 rounded-lg p-2 text-zinc-500 hover:bg-emerald-500/10 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs sm:text-sm">
-              <span className="font-medium text-zinc-400 dark:text-emerald-200/45">OS</span>
-              <span className="text-zinc-300 dark:text-emerald-500/30">/</span>
-              <span className="font-semibold text-zinc-900 dark:text-emerald-50">
+            <div className="flex min-w-0 items-center gap-1.5 text-xs sm:gap-2 sm:text-sm">
+              <span className="hidden font-medium text-zinc-400 dark:text-emerald-200/45 sm:inline">
+                OS
+              </span>
+              <span className="hidden text-zinc-300 dark:text-emerald-500/30 sm:inline">/</span>
+              <span className="truncate font-semibold text-zinc-900 dark:text-emerald-50">
                 {currentNav?.label ?? 'Command Center'}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {snapshot.alarm.enabled && (
               <button
                 type="button"
                 onClick={() => setActiveModule('alarm')}
                 title="Mở Báo thức & Nhạc"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300 sm:gap-1.5 sm:px-2.5"
               >
                 <AlarmClock className="h-3.5 w-3.5" />
                 <span className="font-mono-num">{snapshot.alarm.time}</span>
@@ -294,9 +300,9 @@ export function OSShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
               title="Mở Command Palette (Ctrl + K)"
-              className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-white/70 px-2.5 py-1.5 text-xs text-zinc-600 transition hover:border-emerald-500/40 hover:text-zinc-900 dark:bg-black/30 dark:text-emerald-100/75 dark:hover:text-emerald-50"
+              className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-white/70 p-2 text-xs text-zinc-600 transition hover:border-emerald-500/40 hover:text-zinc-900 dark:bg-black/30 dark:text-emerald-100/75 dark:hover:text-emerald-50 sm:px-2.5 sm:py-1.5"
             >
-              <Search className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Search className="h-4 w-4 text-emerald-600 dark:text-emerald-400 sm:h-3.5 sm:w-3.5" />
               <span className="hidden xl:inline">Tìm nhanh...</span>
               <kbd className="hidden rounded border border-emerald-500/25 px-1 py-0.5 font-mono text-[10px] dark:text-emerald-200/70 sm:inline">
                 Ctrl+K
@@ -307,10 +313,10 @@ export function OSShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setAssistantDrawerOpen(true)}
               title="Daniel Assistant Briefing"
-              className="relative inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-white/70 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-emerald-500/40 dark:bg-black/30 dark:text-emerald-100"
+              className="relative inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-white/70 p-2 text-xs font-medium text-zinc-700 transition hover:border-emerald-500/40 dark:bg-black/30 dark:text-emerald-100 sm:px-2.5 sm:py-1.5"
             >
-              <Bell className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              <Bot className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Bell className="hidden h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 sm:block" />
+              <Bot className="h-4 w-4 text-emerald-600 dark:text-emerald-400 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Daniel</span>
               {alertCount > 0 && (
                 <span className="font-mono-num inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500/25 px-1 text-[10px] font-semibold text-amber-600 dark:text-amber-300">
@@ -327,7 +333,7 @@ export function OSShell({ children }: { children: React.ReactNode }) {
                   ? 'Chuyển sang Light Mode'
                   : 'Chuyển sang Dark Mode'
               }
-              className="rounded-xl border border-emerald-500/20 bg-white/70 p-1.5 text-zinc-600 transition hover:border-emerald-500/40 dark:bg-black/30 dark:text-emerald-200"
+              className="rounded-xl border border-emerald-500/20 bg-white/70 p-2 text-zinc-600 transition hover:border-emerald-500/40 dark:bg-black/30 dark:text-emerald-200 sm:p-1.5"
             >
               {snapshot.settings.theme === 'dark' ? (
                 <Sun className="h-4 w-4" />
@@ -347,7 +353,54 @@ export function OSShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 pb-24 sm:px-5 sm:py-5 sm:pb-24 lg:p-6 lg:pb-6">
+          {children}
+        </main>
+
+        {/* Mobile / Tablet Bottom Dock Navigation */}
+        <nav
+          aria-label="Điều hướng nhanh di động"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-emerald-950/10 bg-white/90 px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur-xl dark:border-emerald-500/15 dark:bg-[#070d0a]/95 lg:hidden"
+        >
+          <div className="mx-auto grid max-w-lg grid-cols-5 gap-1">
+            {[
+              { id: 'command' as const, label: 'Trang chủ', icon: Home },
+              { id: 'tasks' as const, label: 'Tasks', icon: CheckSquare },
+              { id: 'alarm' as const, label: 'Báo thức', icon: AlarmClock },
+              { id: 'vault' as const, label: 'Vault', icon: BookOpen },
+            ].map((item) => {
+              const Icon = item.icon
+              const active = activeModule === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveModule(item.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium transition ${
+                    active
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:text-emerald-200/55 dark:hover:text-emerald-100'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              )
+            })}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium transition ${
+                mobileMenuOpen
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'text-zinc-500 hover:text-zinc-900 dark:text-emerald-200/55 dark:hover:text-emerald-100'
+              }`}
+            >
+              <Menu className="h-4 w-4" />
+              <span>Tất cả</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   )

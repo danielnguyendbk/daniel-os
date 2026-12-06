@@ -163,10 +163,19 @@ export function DailyTrackPlayer({
           playerVars.list = src.playlistId
         }
 
-        const player = new YT.Player(mountNode, {
+        const playerOptions: {
+          height?: string | number
+          width?: string | number
+          videoId?: string
+          playerVars?: Record<string, string | number>
+          events?: {
+            onReady?: (event: { target: YTPlayerInstance }) => void
+            onStateChange?: (event: { data: number; target: YTPlayerInstance }) => void
+            onError?: (event: { data: number }) => void
+          }
+        } = {
           width: '100%',
           height: compact ? 180 : 220,
-          videoId: src.kind === 'video' ? src.videoId : undefined,
           playerVars,
           events: {
             onReady: ({ target }) => {
@@ -186,6 +195,8 @@ export function DailyTrackPlayer({
                   metaUpdate = { index: idx, total: list.length }
                   if (autoPlay) {
                     target.playVideoAt(idx)
+                  } else if (idx > 0 && typeof target.cuePlaylist === 'function') {
+                    target.cuePlaylist({ listType: 'playlist', list: src.playlistId, index: idx })
                   }
                 } else if (autoPlay) {
                   target.playVideo()
@@ -222,8 +233,12 @@ export function DailyTrackPlayer({
                     sourceKey,
                     meta: { ...prev.meta, index: idx, total: list.length },
                   }))
-                  if (target.getPlaylistIndex() !== idx && (data === 5 || data === 1 || autoPlay)) {
-                    target.playVideoAt(idx)
+                  if (target.getPlaylistIndex() !== idx) {
+                    if (data === 1 || autoPlay) {
+                      target.playVideoAt(idx)
+                    } else if (data === 5 && typeof target.cuePlaylist === 'function') {
+                      target.cuePlaylist({ listType: 'playlist', list: src.playlistId, index: idx })
+                    }
                   }
                 }
               }
@@ -265,7 +280,13 @@ export function DailyTrackPlayer({
               onFailRef.current?.()
             },
           },
-        })
+        }
+
+        if (src.kind === 'video') {
+          playerOptions.videoId = src.videoId
+        }
+
+        const player = new YT.Player(mountNode, playerOptions)
 
         playerRef.current = player
       })
@@ -316,7 +337,7 @@ export function DailyTrackPlayer({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
             <Music2 className="h-4 w-4" />
@@ -333,12 +354,12 @@ export function DailyTrackPlayer({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           {onRotateTrack && src.kind !== 'invalid' && (
             <button
               type="button"
               onClick={onRotateTrack}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-950/15 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-200"
+              className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-950/15 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-200 sm:flex-initial"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Đổi bài khác
@@ -349,7 +370,7 @@ export function DailyTrackPlayer({
               href={watchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+              className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300 sm:flex-initial"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Mở YouTube
@@ -360,7 +381,10 @@ export function DailyTrackPlayer({
 
       {(src.kind === 'playlist' || src.kind === 'video') && (
         <div className="overflow-hidden rounded-xl border border-emerald-950/15 bg-black/90 dark:border-emerald-500/20">
-          <div ref={containerRef} className="w-full" />
+          <div
+            ref={containerRef}
+            className="aspect-video max-h-[260px] w-full [&_iframe]:h-full [&_iframe]:w-full"
+          />
           {ytStatus === 'loading' && (
             <div className="px-3 py-2 text-xs text-emerald-200/70">Đang kết nối YouTube Player...</div>
           )}
