@@ -13,9 +13,11 @@ import {
   Moon,
   Search,
   Sun,
+  Timer,
   X,
 } from 'lucide-react'
 import { useOS } from '../../context/OSContext'
+import { formatTimerMMSS } from '../../utils/pomodoroThemes'
 import { MODULE_NAV_ITEMS } from '../common/CommandPalette'
 
 function SidebarTerrainSvg() {
@@ -64,7 +66,15 @@ export function OSShell({ children }: { children: React.ReactNode }) {
     toggleSidebar,
     setCommandPaletteOpen,
     setAssistantDrawerOpen,
+    pomodoroPhase,
+    pomodoroRunning,
+    pomodoroRemainingMs,
   } = useOS()
+
+  const showPomodoroPill =
+    pomodoroRunning ||
+    pomodoroPhase !== 'focus' ||
+    pomodoroRemainingMs < Math.max(1, snapshot.pomodoro.focusMinutes) * 60_000
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [now, setNow] = useState(() => new Date())
@@ -272,6 +282,24 @@ export function OSShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {showPomodoroPill && (
+              <button
+                type="button"
+                onClick={() => setActiveModule('health')}
+                title="Mở Pomodoro & Bảo vệ lưng (Tab Health)"
+                className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1.5 text-xs font-medium transition sm:gap-1.5 sm:px-2.5 ${
+                  pomodoroPhase !== 'focus'
+                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    : pomodoroRunning
+                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-emerald-500/20 dark:bg-black/40 dark:text-emerald-200/80'
+                }`}
+              >
+                <Timer className={`h-3.5 w-3.5 ${pomodoroRunning ? 'animate-pulse' : ''}`} />
+                <span className="font-mono-num">{formatTimerMMSS(pomodoroRemainingMs)}</span>
+              </button>
+            )}
+
             {snapshot.alarm.enabled && (
               <button
                 type="button"

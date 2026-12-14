@@ -5,6 +5,7 @@ import {
   Edit3,
   FileSpreadsheet,
   GraduationCap,
+  PenLine,
   Plus,
   Trash2,
   X,
@@ -17,6 +18,7 @@ import {
   Surface,
   TagBadge,
 } from '../components/ui/Primitives'
+import { CourseNoteModal } from '../components/university/CourseNoteModal'
 import { useOS } from '../context/OSContext'
 import { formatShortDateTime, toLocalDateTimeInput } from '../utils/date'
 
@@ -36,6 +38,7 @@ export function UniversityHub() {
   } = useOS()
 
   const [tab, setTab] = useState<'exams' | 'courses' | 'assignments'>('exams')
+  const [activeNoteCourseId, setActiveNoteCourseId] = useState<string | null>(null)
 
   // Course Form
   const [cCode, setCCode] = useState('')
@@ -143,6 +146,8 @@ export function UniversityHub() {
   const sortedAssignments = [...snapshot.assignments].sort((a, b) =>
     a.deadline.localeCompare(b.deadline),
   )
+  const activeNoteCourse =
+    snapshot.courses.find((c) => c.id === activeNoteCourseId) ?? null
 
   return (
     <div className="space-y-6">
@@ -150,7 +155,7 @@ export function UniversityHub() {
         title="University Hub"
         subtitle={`Quản lý môn học, lịch thi đếm ngược thời gian thực, bài tập/đồ án và tài liệu ôn thi (${snapshot.settings.activeSemester}).`}
         actions={
-          <div className="flex rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-wrap rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
             {(
               [
                 { id: 'exams', label: `Lịch thi (${snapshot.exams.length})` },
@@ -279,8 +284,27 @@ export function UniversityHub() {
                           {exam.format}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <LiveCountdown targetDateTime={exam.dateTime} />
+                        {course && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveNoteCourseId(course.id)}
+                            title={`Mở ghi chú môn ${course.code}`}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition ${
+                              (course.noteEntries?.length ?? 0) > 0
+                                ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
+                                : 'border-zinc-200 text-zinc-500 hover:border-emerald-500/30 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-emerald-300'
+                            }`}
+                          >
+                            <PenLine className="h-3.5 w-3.5" />
+                            {(course.noteEntries?.length ?? 0) > 0 && (
+                              <span className="font-mono-num text-[11px]">
+                                {course.noteEntries!.length}
+                              </span>
+                            )}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => startEditExam(exam)}
@@ -387,44 +411,95 @@ export function UniversityHub() {
                 />
               </div>
             ) : (
-              snapshot.courses.map((course) => (
-                <Surface key={course.id} className="p-4">
-                  <div className="flex items-start justify-between">
+              snapshot.courses.map((course) => {
+                const notes = course.noteEntries ?? []
+                const previewNote =
+                  notes.find((n) => n.pinned) ??
+                  [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+                return (
+                  <Surface key={course.id} className="flex flex-col justify-between p-4">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <TagBadge tone="indigo">{course.code}</TagBadge>
-                        <span className="font-mono-num text-xs text-zinc-500">
-                          {course.credits} TC · Target {course.targetGrade}
-                        </span>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <TagBadge tone="indigo">{course.code}</TagBadge>
+                            <span className="font-mono-num text-xs text-zinc-500">
+                              {course.credits} TC · Target {course.targetGrade}
+                            </span>
+                          </div>
+                          <h3 className="mt-1.5 text-sm font-semibold">{course.name}</h3>
+                          {course.instructor && (
+                            <p className="mt-0.5 text-xs text-zinc-500">GV: {course.instructor}</p>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setActiveNoteCourseId(course.id)}
+                            title={`Ghi chú môn ${course.code}`}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition ${
+                              notes.length > 0
+                                ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
+                                : 'border-zinc-200 text-zinc-500 hover:border-emerald-500/35 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-emerald-300'
+                            }`}
+                          >
+                            <PenLine className="h-3.5 w-3.5" />
+                            {notes.length > 0 && (
+                              <span className="font-mono-num text-[11px]">{notes.length}</span>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteCourse(course.id)}
+                            title="Xóa môn học"
+                            className="rounded p-1 text-zinc-400 hover:text-red-500"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
-                      <h3 className="mt-1.5 text-sm font-semibold">{course.name}</h3>
-                      {course.instructor && (
-                        <p className="mt-0.5 text-xs text-zinc-500">GV: {course.instructor}</p>
-                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveNoteCourseId(course.id)}
+                        className="mt-3 flex w-full items-start gap-2 rounded-xl border border-dashed border-emerald-500/25 bg-emerald-500/5 px-3 py-2 text-left transition hover:border-emerald-500/45 hover:bg-emerald-500/10"
+                      >
+                        <PenLine className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <div className="min-w-0 flex-1">
+                          {previewNote ? (
+                            <>
+                              <div className="truncate text-xs font-medium text-zinc-800 dark:text-emerald-100">
+                                {previewNote.title || 'Ghi chú môn học'}
+                              </div>
+                              <p className="line-clamp-1 text-[11px] text-zinc-500 dark:text-emerald-200/60">
+                                {previewNote.content.trim() || 'Chưa có nội dung — bấm để viết'}
+                              </p>
+                            </>
+                          ) : (
+                            <span className="text-[11px] text-zinc-500 dark:text-emerald-200/60">
+                              Chưa có ghi chú — bấm cây viết để note môn này
+                            </span>
+                          )}
+                        </div>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteCourse(course.id)}
-                      className="rounded p-1 text-zinc-400 hover:text-red-500"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <div className="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                    <LinkedResourcePills
-                      resourceIds={course.resourceIds}
-                      onEditLinks={() =>
-                        openResourceLinker({
-                          title: `Tài liệu môn ${course.code}`,
-                          linkedIds: course.resourceIds,
-                          defaultCategory: 'University',
-                          onSave: (ids) => updateCourse(course.id, { resourceIds: ids }),
-                        })
-                      }
-                    />
-                  </div>
-                </Surface>
-              ))
+
+                    <div className="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+                      <LinkedResourcePills
+                        resourceIds={course.resourceIds}
+                        onEditLinks={() =>
+                          openResourceLinker({
+                            title: `Tài liệu môn ${course.code}`,
+                            linkedIds: course.resourceIds,
+                            defaultCategory: 'University',
+                            onSave: (ids) => updateCourse(course.id, { resourceIds: ids }),
+                          })
+                        }
+                      />
+                    </div>
+                  </Surface>
+                )
+              })
             )}
           </div>
         </div>
@@ -532,13 +607,29 @@ export function UniversityHub() {
                           </p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => deleteAssignment(asn.id)}
-                        className="rounded p-1 text-zinc-400 hover:text-red-500"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {course && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveNoteCourseId(course.id)}
+                            title={`Mở ghi chú môn ${course.code}`}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition ${
+                              (course.noteEntries?.length ?? 0) > 0
+                                ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
+                                : 'border-zinc-200 text-zinc-500 hover:border-emerald-500/30 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-emerald-300'
+                            }`}
+                          >
+                            <PenLine className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => deleteAssignment(asn.id)}
+                          className="rounded p-1 text-zinc-400 hover:text-red-500"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                     <div className="mt-3 pl-7">
                       <LinkedResourcePills
@@ -560,6 +651,11 @@ export function UniversityHub() {
           </div>
         </div>
       )}
+      <CourseNoteModal
+        course={activeNoteCourse}
+        onClose={() => setActiveNoteCourseId(null)}
+        onSaveNotes={(courseId, entries) => updateCourse(courseId, { noteEntries: entries })}
+      />
     </div>
   )
 }

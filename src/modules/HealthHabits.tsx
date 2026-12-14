@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Activity, Check, Plus, Trash2 } from 'lucide-react'
+import { PomodoroPanel } from '../components/pomodoro/PomodoroPanel'
 import { EmptyState, PageHeader, Surface } from '../components/ui/Primitives'
 import { useOS } from '../context/OSContext'
 import { getLastNDaysKeys, toLocalDateKey } from '../utils/date'
@@ -46,12 +47,14 @@ export function HealthHabits() {
     <div className="space-y-6">
       <PageHeader
         title="Health & Habits"
-        subtitle="Theo dõi thói quen hằng ngày, tập luyện và giấc ngủ."
+        subtitle="Pomodoro bảo vệ lưng, thói quen hằng ngày, tập luyện và giấc ngủ."
       />
+
+      <PomodoroPanel />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Habits */}
-        <div className="space-y-4 lg:col-span-7">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <Surface className="p-4">
             <h2 className="mb-3 text-sm font-semibold">Thêm thói quen theo dõi</h2>
             <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -148,11 +151,11 @@ export function HealthHabits() {
         </div>
 
         {/* Sleep & Workout */}
-        <div className="space-y-4 lg:col-span-5">
+        <div className="min-w-0 space-y-4 lg:col-span-5">
           <Surface className="p-4">
             <h2 className="mb-3 text-sm font-semibold">Ghi nhận Giấc ngủ & Tập luyện</h2>
             <form onSubmit={handleAddHealthLog} className="space-y-2.5">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <input
                   type="date"
                   value={logDate}

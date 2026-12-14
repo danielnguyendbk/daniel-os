@@ -22,6 +22,8 @@ import type {
   JobApplication,
   ModuleId,
   OSDataSnapshot,
+  PomodoroConfig,
+  PomodoroPhase,
   ResearchProject,
   ResourceItem,
   TaskItem,
@@ -29,7 +31,10 @@ import type {
   ThemeMode,
   UserSettings,
 } from '../types/os'
+import { alarmAudioEngine } from '../utils/alarmAudio'
 import { createId, nextRecurrenceDeadline, toLocalDateKey } from '../utils/date'
+import { sendDesktopNotification } from '../utils/notifications'
+import { formatTimerMMSS } from '../utils/pomodoroThemes'
 import { decodeAlarmSyncPayload } from '../utils/youtube'
 import { normalizeUrl } from '../utils/validation'
 
@@ -137,6 +142,31 @@ interface OSContextValue {
   triggerAlarmNow: () => void
   dismissAlarm: () => void
   snoozeAlarm: () => void
+
+  // Pomodoro & Posture Care
+  pomodoroPhase: PomodoroPhase
+  pomodoroRunning: boolean
+  pomodoroRemainingMs: number
+  pomodoroTargetEndMs: number | null
+  pomodoroCyclesCompleted: number
+  pomodoroSitMinutes: number
+  pomodoroBreakOverlayOpen: boolean
+  pomodoroFullscreen: boolean
+  pomodoroSnoozeUsed: boolean
+  pomodoroMidAlertActive: boolean
+  dismissPomodoroMidAlert: () => void
+  setPomodoroFullscreen: (open: boolean) => void
+  updatePomodoro: (patch: Partial<PomodoroConfig>) => void
+  startPomodoro: () => void
+  pausePomodoro: () => void
+  resetPomodoro: () => void
+  switchPomodoroPhase: (phase: PomodoroPhase) => void
+  completeStretchBreak: () => void
+  extendSitByTwoMinutes: () => void
+  skipPomodoroBreak: () => void
+  setPomodoroBackComfort: (score: number) => void
+  openPomodoroBreakOverlay: () => void
+  testPomodoroNotification: () => Promise<boolean>
 }
 
 const OSContext = createContext<OSContextValue | null>(null)
@@ -150,6 +180,9 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     const params = new URLSearchParams(window.location.search)
     if (params.get('morning') === '1' || params.get('module') === 'alarm' || params.get('syncAlarm')) {
       return 'alarm'
+    }
+    if (params.get('module') === 'health') {
+      return 'health'
     }
     return 'command'
   })
@@ -165,6 +198,33 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     const token = new URLSearchParams(window.location.search).get('syncAlarm')
     return token ? decodeAlarmSyncPayload(token) : null
   })
+  const [pomodoroState, setPomodoroState] = useState<{
+    phase: PomodoroPhase
+    running: boolean
+    remainingMs: number
+    targetEndMs: number | null
+    cyclesCompleted: number
+    sitMs: number
+    midCueFired: boolean
+    midAlertActive: boolean
+    breakOverlayOpen: boolean
+    fullscreen: boolean
+    snoozeUsed: boolean
+    sitAlertFired: boolean
+  }>({
+    phase: 'focus',
+    running: false,
+    remainingMs: 45 * 60_000,
+    targetEndMs: null,
+    cyclesCompleted: 0,
+    sitMs: 0,
+    midCueFired: false,
+    midAlertActive: false,
+    breakOverlayOpen: false,
+    fullscreen: false,
+    snoozeUsed: false,
+    sitAlertFired: false,
+  })
 
   // Initial load from IndexedDB/localStorage repository
   useEffect(() => {
@@ -173,6 +233,14 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       if (!active) return
       setSnapshot(loaded)
       setIsLoaded(true)
+      setPomodoroState((prev) =>
+        prev.running
+          ? prev
+          : {
+              ...prev,
+              remainingMs: Math.max(1, loaded.pomodoro.focusMinutes) * 60_000,
+            },
+      )
     })
     return () => {
       active = false
@@ -908,19 +976,15 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
           },
         }))
       }
-      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-        const title = snapshot.alarm.label || 'Báo thức Daniel OS'
-        const body = 'Đã tới giờ thức dậy! Bấm để phát bài nhạc hôm nay.'
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.ready
-            .then((reg) => reg.showNotification(title, { body, icon: `${import.meta.env.BASE_URL}pwa-192.png`, tag: 'daniel-os-alarm' }))
-            .catch(() => {
-              new Notification(title, { body })
-            })
-        } else {
-          new Notification(title, { body })
-        }
-      }
+      const title = snapshot.alarm.label || 'Báo thức Daniel OS'
+      const body = 'Đã tới giờ thức dậy! Bấm để phát bài nhạc hôm nay.'
+      void sendDesktopNotification({
+        title,
+        body,
+        tag: 'daniel-os-alarm',
+        requireInteraction: true,
+        onClick: () => setActiveModule('alarm'),
+      })
     },
     [mutate, snapshot.alarm.label],
   )
@@ -973,6 +1037,389 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     snapshot.alarm.daysOfWeek,
     snapshot.alarm.lastTriggeredDate,
     fireAlarmTrigger,
+  ])
+
+  const getPhaseDurationMs = useCallback(
+    (phase: PomodoroPhase, cfg: PomodoroConfig = snapshot.pomodoro): number => {
+      if (phase === 'short_break') return Math.max(1, cfg.shortBreakMinutes) * 60_000
+      if (phase === 'long_break') return Math.max(1, cfg.longBreakMinutes) * 60_000
+      return Math.max(1, cfg.focusMinutes) * 60_000
+    },
+    [snapshot.pomodoro],
+  )
+
+  const notifyPomodoro = useCallback(
+    (title: string, body: string, requireInteraction: boolean = true) => {
+      if (!snapshot.pomodoro.desktopNotifyEnabled) return
+      void sendDesktopNotification({
+        title,
+        body,
+        tag: 'daniel-os-pomodoro',
+        requireInteraction,
+        onClick: () => setActiveModule('health'),
+      })
+    },
+    [snapshot.pomodoro.desktopNotifyEnabled],
+  )
+
+  const testPomodoroNotification = useCallback(async (): Promise<boolean> => {
+    alarmAudioEngine.unlock()
+    if (typeof window === 'undefined' || !('Notification' in window)) return false
+    let perm = Notification.permission
+    if (perm === 'default') {
+      perm = await Notification.requestPermission()
+    }
+    if (perm !== 'granted') return false
+    alarmAudioEngine.playPostureCue(snapshot.pomodoro.volume)
+    return sendDesktopNotification({
+      title: 'Daniel OS · Thông báo Desktop đã sẵn sàng',
+      body: 'Khi hết phiên 45p hoặc ngồi quá lâu, thông báo sẽ ghim ở góc màn hình như thế này!',
+      tag: 'daniel-os-pomodoro-test',
+      requireInteraction: false,
+      onClick: () => setActiveModule('health'),
+    })
+  }, [snapshot.pomodoro.volume])
+
+  const recordPomodoroDayStat = useCallback(
+    (patch: { addFocusMin?: number; addSession?: number; addStretch?: number; backComfort?: number }) => {
+      const todayKey = toLocalDateKey()
+      mutate((prev) => {
+        const list = prev.pomodoroStats ?? []
+        const existing = list.find((s) => s.date === todayKey) ?? {
+          id: todayKey,
+          date: todayKey,
+          focusMinutes: 0,
+          completedSessions: 0,
+          stretchBreaksDone: 0,
+        }
+        const updated = {
+          ...existing,
+          focusMinutes: existing.focusMinutes + (patch.addFocusMin ?? 0),
+          completedSessions: existing.completedSessions + (patch.addSession ?? 0),
+          stretchBreaksDone: existing.stretchBreaksDone + (patch.addStretch ?? 0),
+          backComfort: patch.backComfort ?? existing.backComfort,
+        }
+        const others = list.filter((s) => s.date !== todayKey)
+        return {
+          ...prev,
+          pomodoroStats: [updated, ...others].slice(0, 60),
+        }
+      })
+    },
+    [mutate],
+  )
+
+  const updatePomodoro = useCallback(
+    (patch: Partial<PomodoroConfig>) => {
+      const nextCfg: PomodoroConfig = { ...snapshot.pomodoro, ...patch }
+      mutate((prev) => ({
+        ...prev,
+        pomodoro: nextCfg,
+      }))
+      setPomodoroState((prev) => {
+        if (prev.running) return prev
+        const touchesDuration =
+          (prev.phase === 'focus' && patch.focusMinutes !== undefined) ||
+          (prev.phase === 'short_break' && patch.shortBreakMinutes !== undefined) ||
+          (prev.phase === 'long_break' && patch.longBreakMinutes !== undefined)
+        if (!touchesDuration) return prev
+        return {
+          ...prev,
+          remainingMs: getPhaseDurationMs(prev.phase, nextCfg),
+          targetEndMs: null,
+        }
+      })
+    },
+    [mutate, snapshot.pomodoro, getPhaseDurationMs],
+  )
+
+  const startPomodoro = useCallback(() => {
+    alarmAudioEngine.unlock()
+    if (
+      snapshot.pomodoro.desktopNotifyEnabled &&
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'default'
+    ) {
+      Notification.requestPermission().catch(() => undefined)
+    }
+    setPomodoroState((prev) => {
+      if (prev.running) return prev
+      const baseMs = prev.remainingMs > 0 ? prev.remainingMs : getPhaseDurationMs(prev.phase)
+      return {
+        ...prev,
+        running: true,
+        remainingMs: baseMs,
+        targetEndMs: Date.now() + baseMs,
+      }
+    })
+  }, [getPhaseDurationMs, snapshot.pomodoro.desktopNotifyEnabled])
+
+  const pausePomodoro = useCallback(() => {
+    setPomodoroState((prev) => {
+      if (!prev.running) return prev
+      const left = prev.targetEndMs ? Math.max(0, prev.targetEndMs - Date.now()) : prev.remainingMs
+      return {
+        ...prev,
+        running: false,
+        remainingMs: left,
+        targetEndMs: null,
+      }
+    })
+  }, [])
+
+  const resetPomodoro = useCallback(() => {
+    setPomodoroState((prev) => ({
+      ...prev,
+      running: false,
+      remainingMs: getPhaseDurationMs(prev.phase),
+      targetEndMs: null,
+      midCueFired: false,
+      midAlertActive: false,
+    }))
+  }, [getPhaseDurationMs])
+
+  const switchPomodoroPhase = useCallback(
+    (phase: PomodoroPhase) => {
+      setPomodoroState((prev) => ({
+        ...prev,
+        phase,
+        running: false,
+        remainingMs: getPhaseDurationMs(phase),
+        targetEndMs: null,
+        midCueFired: false,
+        midAlertActive: false,
+        breakOverlayOpen: phase === 'focus' ? false : prev.breakOverlayOpen,
+      }))
+    },
+    [getPhaseDurationMs],
+  )
+
+  const completeStretchBreak = useCallback(() => {
+    alarmAudioEngine.unlock()
+    recordPomodoroDayStat({ addStretch: 1 })
+    setPomodoroState((prev) => ({
+      ...prev,
+      phase: 'focus',
+      running: false,
+      remainingMs: getPhaseDurationMs('focus'),
+      targetEndMs: null,
+      sitMs: 0,
+      midCueFired: false,
+      midAlertActive: false,
+      breakOverlayOpen: false,
+      snoozeUsed: false,
+      sitAlertFired: false,
+    }))
+  }, [getPhaseDurationMs, recordPomodoroDayStat])
+
+  const extendSitByTwoMinutes = useCallback(() => {
+    alarmAudioEngine.unlock()
+    const twoMin = 2 * 60_000
+    setPomodoroState((prev) => ({
+      ...prev,
+      phase: 'focus',
+      running: true,
+      remainingMs: twoMin,
+      targetEndMs: Date.now() + twoMin,
+      breakOverlayOpen: false,
+      snoozeUsed: true,
+    }))
+  }, [])
+
+  const skipPomodoroBreak = useCallback(() => {
+    setPomodoroState((prev) => ({
+      ...prev,
+      phase: 'focus',
+      running: false,
+      remainingMs: getPhaseDurationMs('focus'),
+      targetEndMs: null,
+      breakOverlayOpen: false,
+      midCueFired: false,
+      midAlertActive: false,
+    }))
+  }, [getPhaseDurationMs])
+
+  const setPomodoroBackComfort = useCallback(
+    (score: number) => {
+      recordPomodoroDayStat({ backComfort: score })
+    },
+    [recordPomodoroDayStat],
+  )
+
+  const dismissPomodoroMidAlert = useCallback(() => {
+    setPomodoroState((prev) => ({ ...prev, midAlertActive: false }))
+  }, [])
+
+  const setPomodoroFullscreen = useCallback((open: boolean) => {
+    setPomodoroState((prev) => ({ ...prev, fullscreen: open }))
+  }, [])
+
+  const openPomodoroBreakOverlay = useCallback(() => {
+    alarmAudioEngine.unlock()
+    const breakMs = getPhaseDurationMs('short_break')
+    setPomodoroState((prev) => ({
+      ...prev,
+      phase: prev.phase === 'focus' ? 'short_break' : prev.phase,
+      running: true,
+      remainingMs: prev.phase === 'focus' ? breakMs : prev.remainingMs || breakMs,
+      targetEndMs:
+        Date.now() + (prev.phase === 'focus' ? breakMs : prev.remainingMs || breakMs),
+      breakOverlayOpen: true,
+      fullscreen: false,
+    }))
+  }, [getPhaseDurationMs])
+
+  // Timestamp-based Pomodoro ticker + posture protection alerts
+  useEffect(() => {
+    if (!pomodoroState.running || !pomodoroState.targetEndMs) return
+    let lastTickMs = Date.now()
+
+    const id = window.setInterval(() => {
+      const nowMs = Date.now()
+      const deltaMs = Math.max(0, nowMs - lastTickMs)
+      lastTickMs = nowMs
+
+      setPomodoroState((prev) => {
+        if (!prev.running || !prev.targetEndMs) return prev
+        const remaining = Math.max(0, prev.targetEndMs - nowMs)
+        const cfg = snapshot.pomodoro
+        const nextSitMs = prev.phase === 'focus' ? prev.sitMs + deltaMs : prev.sitMs
+
+        // Mid-focus posture reminder at 25 mins for long sessions (>= 35m)
+        const totalFocusMs = Math.max(1, cfg.focusMinutes) * 60_000
+        const elapsedMs = totalFocusMs - remaining
+        let nextMidCue = prev.midCueFired
+        let nextMidAlert = prev.midAlertActive
+        if (
+          prev.phase === 'focus' &&
+          cfg.midPostureReminder &&
+          cfg.focusMinutes >= 35 &&
+          !prev.midCueFired &&
+          elapsedMs >= 25 * 60_000 &&
+          remaining > 60_000
+        ) {
+          nextMidCue = true
+          nextMidAlert = true
+          if (cfg.soundEnabled) {
+            alarmAudioEngine.playPostureCue(cfg.volume)
+          }
+          notifyPomodoro(
+            'Nhắc tư thế (đã ngồi 25 phút)',
+            'Thả lỏng vai, chỉnh thẳng lưng và uống ngụm nước nhé!',
+          )
+        }
+
+        // Max continuous sitting safeguard
+        let nextSitAlertFired = prev.sitAlertFired
+        if (
+          prev.phase === 'focus' &&
+          !prev.sitAlertFired &&
+          nextSitMs >= Math.max(15, cfg.maxContinuousSitMinutes) * 60_000 &&
+          remaining > 15_000
+        ) {
+          nextSitAlertFired = true
+          if (cfg.soundEnabled) {
+            alarmAudioEngine.playPreview(cfg.volume)
+          }
+          notifyPomodoro(
+            `Đã ngồi liên tục ${Math.round(nextSitMs / 60_000)} phút!`,
+            'Đứng dậy vận động nhẹ để tránh đau thắt lưng.',
+          )
+        }
+
+        if (remaining > 0) {
+          return {
+            ...prev,
+            remainingMs: remaining,
+            sitMs: nextSitMs,
+            midCueFired: nextMidCue,
+            midAlertActive: nextMidAlert,
+            sitAlertFired: nextSitAlertFired,
+          }
+        }
+
+        // Phase finished!
+        if (prev.phase === 'focus') {
+          const nextCycles = prev.cyclesCompleted + 1
+          const isLong = nextCycles % Math.max(2, cfg.cyclesBeforeLongBreak) === 0
+          const nextBreakPhase: PomodoroPhase = isLong ? 'long_break' : 'short_break'
+          const breakMs = getPhaseDurationMs(nextBreakPhase, cfg)
+
+          recordPomodoroDayStat({
+            addFocusMin: Math.max(1, cfg.focusMinutes),
+            addSession: 1,
+          })
+
+          if (cfg.soundEnabled) {
+            alarmAudioEngine.playPreview(cfg.volume)
+          }
+          notifyPomodoro(
+            isLong ? 'Nghỉ dài 15 phút — Đứng dậy ngay!' : 'Hết phiên tập trung — Đứng dậy giãn lưng!',
+            'Nhạc focus đã tự tạm dừng. Hãy đứng lên vươn vai bảo vệ cột sống.',
+          )
+
+          return {
+            ...prev,
+            phase: nextBreakPhase,
+            running: true,
+            remainingMs: breakMs,
+            targetEndMs: nowMs + breakMs,
+            cyclesCompleted: nextCycles,
+            sitMs: nextSitMs,
+            midCueFired: false,
+            midAlertActive: false,
+            breakOverlayOpen: true,
+            fullscreen: false,
+          }
+        }
+
+        // Break finished -> wait for user to confirm ready to resume focus
+        if (cfg.soundEnabled) {
+          alarmAudioEngine.playBreakDoneCue(cfg.volume)
+        }
+        notifyPomodoro(
+          'Hết giờ nghỉ giãn cơ',
+          'Sẵn sàng quay lại phiên tập trung mới!',
+        )
+        return {
+          ...prev,
+          running: false,
+          remainingMs: 0,
+          targetEndMs: null,
+        }
+      })
+    }, 500)
+
+    return () => window.clearInterval(id)
+  }, [
+    pomodoroState.running,
+    pomodoroState.targetEndMs,
+    snapshot.pomodoro,
+    getPhaseDurationMs,
+    notifyPomodoro,
+    recordPomodoroDayStat,
+  ])
+
+  // Sync browser tab title while Pomodoro is active
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const defaultTitle = 'DANIEL OS — Your life. One system.'
+    if (!pomodoroState.running && !pomodoroState.breakOverlayOpen) {
+      document.title = defaultTitle
+      return
+    }
+    const label =
+      pomodoroState.phase === 'focus' ? 'Focus' : 'Đứng dậy!'
+    document.title = `[${formatTimerMMSS(pomodoroState.remainingMs)} · ${label}] DANIEL OS`
+    return () => {
+      document.title = defaultTitle
+    }
+  }, [
+    pomodoroState.running,
+    pomodoroState.remainingMs,
+    pomodoroState.phase,
+    pomodoroState.breakOverlayOpen,
   ])
 
   const value = useMemo<OSContextValue>(
@@ -1056,6 +1503,29 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       triggerAlarmNow,
       dismissAlarm,
       snoozeAlarm,
+      pomodoroPhase: pomodoroState.phase,
+      pomodoroRunning: pomodoroState.running,
+      pomodoroRemainingMs: pomodoroState.remainingMs,
+      pomodoroTargetEndMs: pomodoroState.targetEndMs,
+      pomodoroCyclesCompleted: pomodoroState.cyclesCompleted,
+      pomodoroSitMinutes: Math.floor(pomodoroState.sitMs / 60_000),
+      pomodoroBreakOverlayOpen: pomodoroState.breakOverlayOpen,
+      pomodoroFullscreen: pomodoroState.fullscreen,
+      pomodoroSnoozeUsed: pomodoroState.snoozeUsed,
+      pomodoroMidAlertActive: pomodoroState.midAlertActive,
+      dismissPomodoroMidAlert,
+      setPomodoroFullscreen,
+      updatePomodoro,
+      startPomodoro,
+      pausePomodoro,
+      resetPomodoro,
+      switchPomodoroPhase,
+      completeStretchBreak,
+      extendSitByTwoMinutes,
+      skipPomodoroBreak,
+      setPomodoroBackComfort,
+      openPomodoroBreakOverlay,
+      testPomodoroNotification,
     }),
     [
       snapshot,
@@ -1132,6 +1602,20 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       triggerAlarmNow,
       dismissAlarm,
       snoozeAlarm,
+      pomodoroState,
+      dismissPomodoroMidAlert,
+      setPomodoroFullscreen,
+      updatePomodoro,
+      startPomodoro,
+      pausePomodoro,
+      resetPomodoro,
+      switchPomodoroPhase,
+      completeStretchBreak,
+      extendSitByTwoMinutes,
+      skipPomodoroBreak,
+      setPomodoroBackComfort,
+      openPomodoroBreakOverlay,
+      testPomodoroNotification,
     ],
   )
 

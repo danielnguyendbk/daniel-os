@@ -72,6 +72,23 @@ class AlarmAudioEngine {
     this.playTone(1046.5, 0.5, 0.65, level)
   }
 
+  playPostureCue(volumePercent: number = 65) {
+    this.unlock()
+    const level = Math.min(0.45, Math.max(0.05, (volumePercent / 100) * 0.32))
+    // Subtle 2-note reminder: G5 - B5
+    this.playTone(783.99, 0.0, 0.25, level)
+    this.playTone(987.77, 0.18, 0.38, level)
+  }
+
+  playBreakDoneCue(volumePercent: number = 70) {
+    this.unlock()
+    const level = Math.min(0.55, Math.max(0.05, (volumePercent / 100) * 0.4))
+    // Crisp 3-note return chime: A4 - C#5 - E5
+    this.playTone(440.0, 0.0, 0.25, level)
+    this.playTone(554.37, 0.15, 0.25, level)
+    this.playTone(659.25, 0.3, 0.45, level)
+  }
+
   startChime(volumePercent: number = 85) {
     if (this.isPlaying) return
     this.isPlaying = true

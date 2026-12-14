@@ -121,6 +121,14 @@ export interface IELTSTemplate {
   resourceId?: string
 }
 
+export interface CourseNoteItem {
+  id: string
+  title: string
+  content: string
+  pinned: boolean
+  updatedAt: string
+}
+
 export interface CourseItem {
   id: string
   code: string
@@ -130,6 +138,7 @@ export interface CourseItem {
   instructor: string
   targetGrade: string
   notes: string
+  noteEntries?: CourseNoteItem[]
   resourceIds: string[]
 }
 
@@ -255,6 +264,44 @@ export interface AlarmConfig {
   lastTriggeredDate?: string // YYYY-MM-DD
 }
 
+export type PomodoroPhase = 'focus' | 'short_break' | 'long_break'
+
+export type PomodoroBackgroundPreset =
+  | 'emerald'
+  | 'midnight'
+  | 'amber'
+  | 'forest'
+  | 'aurora'
+  | 'lofi'
+  | 'oled'
+  | 'custom'
+
+export interface PomodoroConfig {
+  focusMinutes: number
+  shortBreakMinutes: number
+  longBreakMinutes: number
+  cyclesBeforeLongBreak: number
+  maxContinuousSitMinutes: number
+  midPostureReminder: boolean
+  strictBreak: boolean
+  soundEnabled: boolean
+  desktopNotifyEnabled: boolean
+  volume: number // 0..100
+  youtubeUrl: string
+  backgroundPreset: PomodoroBackgroundPreset
+  customBackgroundUrl: string
+  backgroundDim: number // 20..85
+}
+
+export interface PomodoroDailyStat {
+  id: string // YYYY-MM-DD
+  date: string // YYYY-MM-DD
+  focusMinutes: number
+  completedSessions: number
+  stretchBreaksDone: number
+  backComfort?: number // 1..5
+}
+
 export interface UserSettings {
   ownerName: string
   tagline: string
@@ -286,5 +333,7 @@ export interface OSDataSnapshot {
   healthLogs: HealthLog[]
   financeEntries: FinanceEntry[]
   alarm: AlarmConfig
+  pomodoro: PomodoroConfig
+  pomodoroStats: PomodoroDailyStat[]
 }
 

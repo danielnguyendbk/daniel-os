@@ -217,6 +217,23 @@ export function createEmptySnapshot(): OSDataSnapshot {
       volume: 85,
       customTracks: [],
     },
+    pomodoro: {
+      focusMinutes: 45,
+      shortBreakMinutes: 10,
+      longBreakMinutes: 15,
+      cyclesBeforeLongBreak: 3,
+      maxContinuousSitMinutes: 45,
+      midPostureReminder: true,
+      strictBreak: true,
+      soundEnabled: true,
+      desktopNotifyEnabled: true,
+      volume: 80,
+      youtubeUrl: '',
+      backgroundPreset: 'emerald',
+      customBackgroundUrl: '',
+      backgroundDim: 62,
+    },
+    pomodoroStats: [],
   }
 }
 

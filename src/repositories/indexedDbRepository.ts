@@ -77,6 +77,13 @@ function hydrateWithDefaults(partial: Partial<OSDataSnapshot>): OSDataSnapshot {
         ? partial.alarm.daysOfWeek
         : empty.alarm.daysOfWeek,
     },
+    pomodoro: {
+      ...empty.pomodoro,
+      ...(partial.pomodoro ?? {}),
+    },
+    pomodoroStats: Array.isArray(partial.pomodoroStats)
+      ? partial.pomodoroStats
+      : empty.pomodoroStats,
   }
 }
 
@@ -228,6 +235,11 @@ export class IndexedDbOSRepository implements OSRepository {
           incoming.alarm?.customTracks ?? [],
         ),
       },
+      pomodoro: {
+        ...current.pomodoro,
+        ...(incoming.pomodoro ?? {}),
+      },
+      pomodoroStats: mergeById(current.pomodoroStats ?? [], incoming.pomodoroStats ?? []),
     }
 
     await this.saveSnapshot(merged)

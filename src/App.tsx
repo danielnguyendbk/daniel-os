@@ -3,6 +3,7 @@ import { CommandPalette } from './components/common/CommandPalette'
 import { DanielAssistantDrawer } from './components/common/DanielAssistantDrawer'
 import { ResourceLinkerModal } from './components/common/ResourceLinkerModal'
 import { OSShell } from './components/layout/OSShell'
+import { PomodoroOverlays } from './components/pomodoro/PomodoroOverlays'
 import { OSProvider, useOS } from './context/OSContext'
 import { AiEngineerHub } from './modules/AiEngineerHub'
 import { AlarmModule } from './modules/AlarmModule'
@@ -69,6 +70,7 @@ export function App() {
       <DanielAssistantDrawer />
       <ResourceLinkerModal />
       <AlarmOverlays />
+      <PomodoroOverlays />
     </OSProvider>
   )
 }

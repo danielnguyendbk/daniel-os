@@ -72,7 +72,11 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const targetUrl = new URL('./?morning=1', self.registration.scope).href
+  const isPomodoro = event.notification.tag === 'daniel-os-pomodoro'
+  const targetUrl = new URL(
+    isPomodoro ? './?module=health' : './?morning=1',
+    self.registration.scope,
+  ).href
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
