@@ -5,7 +5,7 @@ import {
   Edit3,
   FileSpreadsheet,
   GraduationCap,
-  PenLine,
+  NotebookPen,
   Plus,
   Trash2,
   X,
@@ -286,25 +286,6 @@ export function UniversityHub() {
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <LiveCountdown targetDateTime={exam.dateTime} />
-                        {course && (
-                          <button
-                            type="button"
-                            onClick={() => setActiveNoteCourseId(course.id)}
-                            title={`Mở ghi chú môn ${course.code}`}
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition ${
-                              (course.noteEntries?.length ?? 0) > 0
-                                ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
-                                : 'border-zinc-200 text-zinc-500 hover:border-emerald-500/30 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-emerald-300'
-                            }`}
-                          >
-                            <PenLine className="h-3.5 w-3.5" />
-                            {(course.noteEntries?.length ?? 0) > 0 && (
-                              <span className="font-mono-num text-[11px]">
-                                {course.noteEntries!.length}
-                              </span>
-                            )}
-                          </button>
-                        )}
                         <button
                           type="button"
                           onClick={() => startEditExam(exam)}
@@ -323,7 +304,7 @@ export function UniversityHub() {
                         </button>
                       </div>
                     </div>
-                    <div className="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                       <LinkedResourcePills
                         resourceIds={exam.resourceIds}
                         onEditLinks={() =>
@@ -335,6 +316,26 @@ export function UniversityHub() {
                           })
                         }
                       />
+                      {course && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveNoteCourseId(course.id)}
+                          title={`Mở ghi chú môn ${course.code}`}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                            (course.noteEntries?.length ?? 0) > 0
+                              ? 'border-emerald-500/35 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
+                              : 'border-zinc-200 text-zinc-600 hover:border-emerald-500/35 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-300 dark:hover:text-emerald-300'
+                          }`}
+                        >
+                          <NotebookPen className="h-3.5 w-3.5" />
+                          <span>
+                            Note môn
+                            {(course.noteEntries?.length ?? 0) > 0
+                              ? ` (${course.noteEntries!.length})`
+                              : ''}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </Surface>
                 )
@@ -443,9 +444,10 @@ export function UniversityHub() {
                                 : 'border-zinc-200 text-zinc-500 hover:border-emerald-500/35 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-emerald-300'
                             }`}
                           >
-                            <PenLine className="h-3.5 w-3.5" />
+                            <NotebookPen className="h-3.5 w-3.5" />
+                            <span>Note</span>
                             {notes.length > 0 && (
-                              <span className="font-mono-num text-[11px]">{notes.length}</span>
+                              <span className="font-mono-num text-[11px]">({notes.length})</span>
                             )}
                           </button>
                           <button
@@ -464,7 +466,7 @@ export function UniversityHub() {
                         onClick={() => setActiveNoteCourseId(course.id)}
                         className="mt-3 flex w-full items-start gap-2 rounded-xl border border-dashed border-emerald-500/25 bg-emerald-500/5 px-3 py-2 text-left transition hover:border-emerald-500/45 hover:bg-emerald-500/10"
                       >
-                        <PenLine className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <NotebookPen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <div className="min-w-0 flex-1">
                           {previewNote ? (
                             <>
@@ -619,7 +621,8 @@ export function UniversityHub() {
                                 : 'border-zinc-200 text-zinc-500 hover:border-emerald-500/30 hover:text-emerald-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-emerald-300'
                             }`}
                           >
-                            <PenLine className="h-3.5 w-3.5" />
+                            <NotebookPen className="h-3.5 w-3.5" />
+                            <span>Note</span>
                           </button>
                         )}
                         <button
