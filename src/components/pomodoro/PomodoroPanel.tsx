@@ -556,7 +556,29 @@ export function PomodoroPanel() {
                     type="text"
                     value={customBgDraft}
                     onChange={(e) => setCustomUrlOverride(e.target.value)}
-                    placeholder="Dán link ảnh nền (https://...)"
+                    onPaste={(e) => {
+                      const items = Array.from(e.clipboardData?.items ?? [])
+                      const imgItem = items.find((it) => it.type.startsWith('image/'))
+                      const file = imgItem?.getAsFile()
+                      if (file) {
+                        e.preventDefault()
+                        setBgError('')
+                        compressImageToDataUrl(file)
+                          .then((dataUrl) => {
+                            updatePomodoro({
+                              backgroundPreset: 'custom',
+                              customBackgroundUrl: dataUrl,
+                            })
+                            setCustomUrlOverride(null)
+                          })
+                          .catch((err) =>
+                            setBgError(
+                              err instanceof Error ? err.message : 'Không dán được ảnh nền.',
+                            ),
+                          )
+                      }
+                    }}
+                    placeholder="Dán link ảnh hoặc Ctrl+V ảnh từ clipboard..."
                     className="flex-1 rounded-lg border border-white/15 bg-black/50 px-2.5 py-1.5 text-xs text-white placeholder:text-white/40"
                   />
                   <div className="flex items-center gap-1.5">

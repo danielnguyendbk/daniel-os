@@ -121,12 +121,19 @@ export interface IELTSTemplate {
   resourceId?: string
 }
 
+export interface CourseNoteImage {
+  id: string
+  dataUrl: string
+  addedAt: string
+}
+
 export interface CourseNoteItem {
   id: string
   title: string
   content: string
   pinned: boolean
   updatedAt: string
+  images?: CourseNoteImage[]
 }
 
 export interface CourseItem {

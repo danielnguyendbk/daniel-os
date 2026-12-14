@@ -470,19 +470,36 @@ export function UniversityHub() {
                         <div className="min-w-0 flex-1">
                           {previewNote ? (
                             <>
-                              <div className="truncate text-xs font-medium text-zinc-800 dark:text-emerald-100">
-                                {previewNote.title || 'Ghi chú môn học'}
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate text-xs font-medium text-zinc-800 dark:text-emerald-100">
+                                  {previewNote.title || 'Ghi chú môn học'}
+                                </span>
+                                {(previewNote.images?.length ?? 0) > 0 && (
+                                  <span className="font-mono-num shrink-0 text-[10px] text-emerald-600 dark:text-emerald-300">
+                                    {previewNote.images!.length} ảnh
+                                  </span>
+                                )}
                               </div>
                               <p className="line-clamp-1 text-[11px] text-zinc-500 dark:text-emerald-200/60">
-                                {previewNote.content.trim() || 'Chưa có nội dung — bấm để viết'}
+                                {previewNote.content.trim() ||
+                                  ((previewNote.images?.length ?? 0) > 0
+                                    ? 'Đã đính kèm ảnh — bấm để xem'
+                                    : 'Chưa có nội dung — bấm để viết')}
                               </p>
                             </>
                           ) : (
                             <span className="text-[11px] text-zinc-500 dark:text-emerald-200/60">
-                              Chưa có ghi chú — bấm cây viết để note môn này
+                              Chưa có ghi chú — bấm Note để ghi chú môn này
                             </span>
                           )}
                         </div>
+                        {previewNote?.images?.[0] && (
+                          <img
+                            src={previewNote.images[0].dataUrl}
+                            alt="Ảnh xem trước"
+                            className="h-9 w-9 shrink-0 rounded-lg border border-emerald-500/25 object-cover"
+                          />
+                        )}
                       </button>
                     </div>
 
